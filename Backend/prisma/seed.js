@@ -3,6 +3,7 @@ import 'dotenv/config';
 import bcrypt from 'bcrypt';
 import { PrismaClient } from '@prisma/client';
 import { seedDestinationDetails } from './destinationData.js';
+import { seedSampleTrips, SAMPLE_PASSWORD } from './sampleTrips.js';
 
 const prisma = new PrismaClient();
 
@@ -102,7 +103,12 @@ async function main() {
     },
   });
 
-  console.log(`Seed xong: ${destinations.length} điểm đến, tài khoản ${DEMO_EMAIL} / ${DEMO_PASSWORD}`);
+  // 10 lịch trình mẫu công khai của 4 tài khoản cộng đồng (Screen 1, 2, 4)
+  const allDestinations = await prisma.destination.findMany({ select: { id: true, name: true } });
+  const sampleCount = await seedSampleTrips(prisma, Object.fromEntries(allDestinations.map((d) => [d.name, d.id])));
+
+  console.log(`Seed xong: ${destinations.length} điểm đến, ${sampleCount + 1} lịch trình công khai`);
+  console.log(`Tài khoản: ${DEMO_EMAIL} / ${DEMO_PASSWORD}, ${ADMIN_EMAIL} / ${ADMIN_PASSWORD}, tác giả mẫu (…@travelplan.vn) / ${SAMPLE_PASSWORD}`);
 }
 
 main()

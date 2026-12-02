@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đặt mật khẩu mới · Travelplan</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/auth.css">
+</head>
+<!-- Screen 13: Đặt mật khẩu mới (UC 5, TP-17). Link trong email: dat-lai-mat-khau.html?token=... -->
+<body data-page="resetPassword">
+  <div class="auth-layout">
+    <aside class="auth-visual">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">✦</span>travelplan</a>
+      <div class="auth-visual-body">
+        <h1>Mật khẩu mới, hành trình cũ.</h1>
+        <p>Đặt xong là đăng nhập lại được ngay, mọi chuyến đi vẫn ở đó.</p>
+      </div>
+      <div class="auth-credit">Ảnh: Sa Pa, Lào Cai</div>
+    </aside>
+
+    <main class="auth-main">
+      <div class="auth-form">
+        <a class="auth-back" id="back-link" href="dang-nhap.html">‹ Quay lại đăng nhập</a>
+        <ol class="reset-steps" aria-label="Các bước đặt lại mật khẩu">
+          <li class="done">1. Nhập email</li>
+          <li class="done">2. Mở hộp thư</li>
+          <li class="current" id="step-3">3. Đặt mật khẩu mới</li>
+        </ol>
+      </div>
+
+      <form class="auth-form" id="reset-form" novalidate hidden>
+        <h2>Đặt mật khẩu mới</h2>
+        <p class="subtitle">Mật khẩu từ 6 đến 100 ký tự. Link chỉ dùng được một lần trong 15 phút.</p>
+
+        <div class="alert alert-danger" id="form-error" role="alert" hidden></div>
+
+        <div class="field">
+          <label for="password">Mật khẩu mới</label>
+          <div class="password-wrap">
+            <input class="input" type="password" id="password" name="password" autocomplete="new-password" placeholder="••••••••">
+            <button type="button" class="password-toggle" aria-label="Hiện mật khẩu" aria-pressed="false">👁</button>
+          </div>
+          <div class="caps-warning" hidden>⚠ Caps Lock đang bật</div>
+          <div class="strength" id="strength" data-level="0" aria-hidden="true"><span></span><span></span><span></span></div>
+          <ul class="strength-list" id="strength-list">
+            <li data-rule="length">Ít nhất 6 ký tự</li>
+            <li data-rule="match">Hai lần nhập khớp nhau</li>
+            <li data-rule="mix">Nên có cả chữ và số</li>
+          </ul>
+        </div>
+
+        <div class="field">
+          <label for="confirmPassword">Nhập lại mật khẩu mới</label>
+          <div class="password-wrap">
+            <input class="input" type="password" id="confirmPassword" name="confirmPassword" autocomplete="new-password" placeholder="••••••••">
+            <button type="button" class="password-toggle" aria-label="Hiện mật khẩu" aria-pressed="false">👁</button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Lưu mật khẩu mới</button>
+      </form>
+
+      <!-- MSG 12: thiếu token, token sai, hết hạn hoặc đã dùng -->
+      <section class="auth-form auth-state" id="invalid-box" hidden>
+        <div class="auth-state-icon" aria-hidden="true">⌛</div>
+        <h2>Link không còn dùng được</h2>
+        <p id="invalid-text"></p>
+        <a class="btn btn-primary" id="again-link" href="quen-mat-khau.html">Gửi lại link mới</a>
+      </section>
+
+      <!-- MSG 13 -->
+      <section class="auth-form auth-state" id="done-box" hidden aria-live="polite">
+        <div class="auth-state-icon" aria-hidden="true">✓</div>
+        <h2>Đổi mật khẩu xong</h2>
+        <p id="done-text"></p>
+        <a class="btn btn-primary" id="login-link" href="dang-nhap.html">Đăng nhập</a>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="js/pages/dat-lai-mat-khau.js"></script>
+</body>
+</html>

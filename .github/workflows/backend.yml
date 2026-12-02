@@ -1,4 +1,4 @@
-name: Backend CI
+name: CI
 
 on:
   pull_request:
@@ -41,3 +41,14 @@ jobs:
       - run: npm run lint
       - run: npx prisma migrate deploy
       - run: npm test
+
+  # Frontend không có bước build nên lỗi cú pháp / import sai chỉ lộ ra trên trình duyệt.
+  # Bước này liên kết mọi module ES (không chạy code) để bắt các lỗi đó trước khi merge.
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node --experimental-vm-modules --no-warnings .github/scripts/check-frontend.mjs

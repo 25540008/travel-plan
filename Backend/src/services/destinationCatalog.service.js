@@ -18,6 +18,11 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const CACHE_TTL_MS = 5 * 60 * 1000;
 const catalogCache = new Map();
 
+/** Xoá cache danh sách điểm đến (gọi sau khi quản trị thêm / sửa / xoá, TP-44). */
+export function clearDestinationCache() {
+  catalogCache.clear();
+}
+
 const num = (v) => (v == null ? null : Number(v));
 
 /** Tháng hiện tại theo giờ Việt Nam (1–12). */
@@ -297,6 +302,9 @@ export async function getDestinationBySlug(slug) {
     latitude: num(d.latitude),
     longitude: num(d.longitude),
     inSeason: (d.bestMonths ?? []).includes(month),
+    // Tháng đẹp và mùa đặc biệt gốc: bestTimeChart ưu tiên SPECIAL nên không suy ngược ra bestMonths được
+    bestMonths: d.bestMonths ?? [],
+    specialMonths: d.specialMonths ?? [],
     quickInfo: {
       bestTime: formatMonths(d.bestMonths),
       temperature: temps.length ? `${Math.min(...temps)}–${Math.max(...temps)}°C` : null,

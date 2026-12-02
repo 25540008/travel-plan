@@ -2,7 +2,6 @@
 //   <body data-page="myTrips"> <div id="site-header"></div> ... <div id="site-footer"></div>
 //   <script type="module" src="js/layout.js"></script>
 import { pageUrl } from './config.js';
-import { getUser, isLoggedIn, clearSession } from './auth.js';
 import { confirmDialog } from './ui.js';
 import { msg } from './messages.js';
 import { get } from './api.js';

@@ -73,6 +73,7 @@ function showList() {
 function openForm(d = null) {
   editingId = d?.id ?? null;
   formTitle.textContent = editingId ? `Sửa điểm đến: ${d.name}` : 'Thêm điểm đến mới';
+  form.querySelector('[type="submit"]').textContent = editingId ? 'Lưu thay đổi' : 'Thêm điểm đến';
   form.reset();
   form.querySelectorAll('.is-invalid').forEach(clearFieldError);
 

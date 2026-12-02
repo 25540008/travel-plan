@@ -32,7 +32,7 @@ export function optionalAuth(req, res, next) {
   next();
 }
 
-/** Dùng sau auth: requireRole('ADMIN'). */
+/** Dùng sau auth: requireRole('CONTENT_ADMIN'). */
 export function requireRole(...roles) {
   return (req, res, next) => {
     if (!req.user) return next(AppError.unauthorized());

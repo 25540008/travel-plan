@@ -1,3 +1,4 @@
+import { toTripView } from '../utils/tripView.js';
 import prisma from '../lib/prisma.js';
 import { AppError } from '../utils/AppError.js';
 
@@ -92,7 +93,8 @@ export async function cloneTrip(originalTripId, userId, requestedStartDate) {
   });
 
   return {
-    trip: newTrip,
+    // Cùng định dạng với GET /api/trips/:id (toạ độ, ngân sách là số, ngày dạng YYYY-MM-DD), giữ thêm userId, clonedFromId
+    trip: { ...newTrip, ...toTripView(newTrip) },
     messageCode: 'MSG 31',
     message: 'Đã tạo bản sao, bạn có thể sửa thoải mái.',
   };
