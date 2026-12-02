@@ -21,9 +21,9 @@ Mốc: demo nội bộ cuối S2 (04/11), đóng băng tính năng cuối S4 (18
 | Buổi | Khi nào | Nội dung |
 |---|---|---|
 | Sprint Planning | Thứ Năm đầu sprint, 30 phút | Chọn việc vào sprint, chia người, ước lượng điểm |
-| Daily (online) | Mỗi tối, 10 phút | Hôm qua làm gì, hôm nay làm gì, đang vướng gì; kéo thẻ cho đúng cột |
+| Daily (online) |  | Hôm qua làm gì, hôm nay làm gì, đang vướng gì; kéo thẻ cho đúng cột |
 | Sprint Review | Thứ Tư cuối sprint | Demo các thẻ ở cột Done trên bản deploy Render |
-| Retrospective | Ngay sau Review, 15 phút | Điều gì tốt, điều gì cần đổi ở sprint sau |
+| Retrospective |  | Điều gì tốt, điều gì cần đổi ở sprint sau |
 
 ## Cột trên board
 
