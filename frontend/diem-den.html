@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Điểm đến · Travelplan</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/diem-den.css">
+</head>
+<!-- Screen 3: Điểm đến (UC 8, TP-45). API: GET /api/public/destinations (TP-43). -->
+<body data-page="destinations">
+  <div id="site-header"></div>
+
+  <main>
+    <section class="dl-hero">
+      <svg class="dl-hero-art" viewBox="0 0 1440 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="1440" height="400" fill="#7d958a"/>
+        <path d="M60 400 V140 Q150 40 240 140 V400Z M280 400 V110 Q380 -10 480 110 V400Z M880 400 V150 Q960 40 1040 150 V400Z M1180 400 V130 Q1270 40 1360 130 V400Z" fill="#2f5a4c" opacity=".55"/>
+        <rect y="240" width="1440" height="160" fill="#4d7471"/>
+        <path d="M0 300 H1440" stroke="#88a9a3" stroke-width="2" opacity=".5"/>
+        <path d="M1240 400 V170 Q1320 60 1440 170 V400Z" fill="#244a3c"/>
+      </svg>
+      <div class="container dl-hero-body">
+        <nav class="dl-crumbs" aria-label="Breadcrumb"><a href="index.html" id="crumb-home">Trang chủ</a> / <span>Điểm đến</span></nav>
+        <h1>Điểm đến trong nước</h1>
+        <p>Xem nơi nào hợp mùa, đi mấy ngày là vừa, tốn khoảng bao nhiêu, rồi mở lịch trình người khác đã đi thật.</p>
+        <form class="dl-search" id="search-form" role="search">
+          <span aria-hidden="true">⌕</span>
+          <input class="input" type="search" id="q" name="q" maxlength="100" placeholder="Tìm tỉnh, thành phố hoặc vùng" autocomplete="off" aria-label="Tìm điểm đến">
+        </form>
+      </div>
+    </section>
+
+    <section class="container dl-season" id="season" hidden>
+      <p class="dl-eyebrow">Theo mùa</p>
+      <h2 id="season-title"></h2>
+      <div class="dl-season-list" id="season-list"></div>
+    </section>
+
+    <section class="container dl-list">
+      <div class="dl-toolbar">
+        <div class="dl-chips" id="chips" role="radiogroup" aria-label="Lọc theo vùng hoặc loại"></div>
+        <label class="dl-sort">Sắp xếp
+          <select class="input" id="sort">
+            <option value="itineraries">Nhiều lịch trình nhất</option>
+            <option value="name">Tên A–Z</option>
+          </select>
+        </label>
+      </div>
+
+      <p class="meta" id="result-meta" aria-live="polite"></p>
+      <div class="dl-grid" id="grid" aria-busy="true"></div>
+      <div class="dl-empty card" id="empty" hidden>
+        <h3>Chưa có điểm đến phù hợp</h3>
+        <p class="meta">Thử từ khoá khác, hoặc bỏ bộ lọc.</p>
+        <button type="button" class="btn btn-secondary" id="clear">Xóa lọc</button>
+      </div>
+      <div class="dl-more"><button type="button" class="btn btn-secondary" id="more" hidden>Xem thêm điểm đến</button></div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+  <script type="module" src="js/layout.js"></script>
+  <script type="module" src="js/pages/diem-den.js"></script>
+</body>
+</html>

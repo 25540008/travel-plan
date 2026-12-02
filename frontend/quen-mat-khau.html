@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quên mật khẩu · Travelplan</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/auth.css">
+</head>
+<!-- Screen 12: Quên mật khẩu (UC 4, TP-16) -->
+<body data-page="forgotPassword">
+  <div class="auth-layout">
+    <aside class="auth-visual">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">✦</span>travelplan</a>
+      <div class="auth-visual-body">
+        <h1>Quên thì lấy lại, chuyến đi vẫn còn nguyên.</h1>
+        <p>Lịch trình và khoản chi của bạn không mất đi đâu cả.</p>
+      </div>
+      <div class="auth-credit">Ảnh: Hội An, Quảng Nam</div>
+    </aside>
+
+    <main class="auth-main">
+      <div class="auth-form">
+        <a class="auth-back" id="back-link" href="dang-nhap.html">‹ Quay lại đăng nhập</a>
+        <ol class="reset-steps" aria-label="Các bước đặt lại mật khẩu">
+          <li class="current" data-step="1">1. Nhập email</li>
+          <li data-step="2">2. Mở hộp thư</li>
+          <li data-step="3">3. Đặt mật khẩu mới</li>
+        </ol>
+      </div>
+
+      <form class="auth-form" id="forgot-form" novalidate>
+        <h2>Quên mật khẩu?</h2>
+        <p class="subtitle">Nhập email bạn đã dùng để đăng ký. Mình sẽ gửi link đặt lại mật khẩu vào hộp thư.</p>
+
+        <!-- MSG 9 -->
+        <div class="alert alert-danger" id="form-error" role="alert" hidden></div>
+
+        <div class="field">
+          <label for="email">Email</label>
+          <input class="input" type="email" id="email" name="email" autocomplete="email" data-maxlength="150" placeholder="duong@gmail.com">
+        </div>
+
+        <button type="submit" class="btn btn-primary">Gửi link đặt lại</button>
+
+        <div class="auth-links">
+          <span>Nhớ ra rồi? <a href="dang-nhap.html" id="login-link">Đăng nhập</a></span>
+        </div>
+      </form>
+
+      <!-- UC 4 · B4: luôn hiện MSG 11 dù email có tồn tại hay không -->
+      <section class="auth-form auth-state" id="sent-box" hidden aria-live="polite">
+        <div class="auth-state-icon" aria-hidden="true">✉</div>
+        <h2>Kiểm tra hộp thư nhé</h2>
+        <p id="sent-text"></p>
+        <p class="meta">Không thấy email? Xem thử mục Spam hoặc Quảng cáo.</p>
+        <div class="alert alert-danger" id="resend-error" role="alert" hidden></div>
+        <button type="button" class="btn btn-secondary" id="resend-btn" disabled>Gửi lại</button>
+        <button type="button" class="btn btn-secondary" id="change-email">Dùng email khác</button>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="js/pages/quen-mat-khau.js"></script>
+</body>
+</html>

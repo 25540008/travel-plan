@@ -12,6 +12,7 @@
     "start": "node src/server.js",
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand",
     "lint": "eslint .",
+    "smoke": "node scripts/smoke.mjs",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
@@ -41,6 +42,7 @@
     "morgan": "^1.12.1",
     "multer": "^2.5.0",
     "node-cache": "^5.1.2",
+    "nodemailer": "^10.6.0",
     "prisma": "^6.19.3",
     "zod": "^4.6.7"
   },

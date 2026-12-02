@@ -2,11 +2,15 @@
 import 'dotenv/config';
 import bcrypt from 'bcrypt';
 import { PrismaClient } from '@prisma/client';
+import { seedDestinationDetails } from './destinationData.js';
+import { seedSampleTrips, SAMPLE_PASSWORD } from './sampleTrips.js';
 
 const prisma = new PrismaClient();
 
 export const DEMO_EMAIL = 'demo@travelplan.vn';
 export const DEMO_PASSWORD = 'Demo@123';
+export const ADMIN_EMAIL = 'admin@travelplan.vn';
+export const ADMIN_PASSWORD = 'Admin@123';
 
 const destinations = [
   { name: 'Đà Lạt', address: 'Lâm Đồng, Việt Nam', latitude: 11.9404192, longitude: 108.4583132, description: 'Thành phố ngàn hoa với khí hậu mát mẻ quanh năm' },
@@ -20,6 +24,10 @@ const destinations = [
   { name: 'Mộc Châu', address: 'Sơn La, Việt Nam', latitude: 20.8443487, longitude: 104.6391408, description: 'Đồi chè xanh mướt và mùa hoa mận' },
   { name: 'Vũng Tàu', address: 'Bà Rịa - Vũng Tàu, Việt Nam', latitude: 10.3459613, longitude: 107.0842819, description: 'Biển gần Sài Gòn, hải sản tươi' },
   { name: 'Hạ Long', address: 'Quảng Ninh, Việt Nam', latitude: 20.9500739, longitude: 107.0733681, description: 'Vịnh di sản với hàng nghìn đảo đá vôi' },
+  // TP-42: thêm 3 điểm đến
+  { name: 'Đà Nẵng', address: 'Đà Nẵng, Việt Nam', latitude: 16.0544068, longitude: 108.2021667, description: 'Thành phố biển năng động với bãi biển Mỹ Khê và bán đảo Sơn Trà' },
+  { name: 'Nha Trang', address: 'Khánh Hòa, Việt Nam', latitude: 12.2387911, longitude: 109.1967488, description: 'Vịnh biển xanh nắng ấm quanh năm' },
+  { name: 'Huế', address: 'Thừa Thiên Huế, Việt Nam', latitude: 16.463713, longitude: 107.590866, description: 'Cố đô di sản trầm mặc bên dòng sông Hương' },
 ];
 
 const day = (d) => new Date(`2026-10-${d}T00:00:00Z`);
@@ -52,12 +60,25 @@ async function main() {
     if (existing) await prisma.destination.update({ where: { id: existing.id }, data: d });
     else await prisma.destination.create({ data: d });
   }
+  await seedDestinationDetails(prisma); // UC 8, UC 9: slug, vùng, tháng đẹp, địa điểm nên ghé, chi phí
 
   const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 10);
   const user = await prisma.user.upsert({
     where: { email: DEMO_EMAIL },
     update: { passwordHash },
     create: { fullName: 'Nguyễn Văn A', email: DEMO_EMAIL, passwordHash },
+  });
+
+  const adminHash = await bcrypt.hash(ADMIN_PASSWORD, 10);
+  await prisma.user.upsert({
+    where: { email: ADMIN_EMAIL },
+    update: { passwordHash: adminHash, role: 'CONTENT_ADMIN' },
+    create: {
+      fullName: 'Quản trị nội dung',
+      email: ADMIN_EMAIL,
+      passwordHash: adminHash,
+      role: 'CONTENT_ADMIN',
+    },
   });
 
   const daLat = await prisma.destination.findFirst({ where: { name: 'Đà Lạt' } });
@@ -82,7 +103,12 @@ async function main() {
     },
   });
 
-  console.log(`Seed xong: ${destinations.length} điểm đến, tài khoản ${DEMO_EMAIL} / ${DEMO_PASSWORD}`);
+  // 10 lịch trình mẫu công khai của 4 tài khoản cộng đồng (Screen 1, 2, 4)
+  const allDestinations = await prisma.destination.findMany({ select: { id: true, name: true } });
+  const sampleCount = await seedSampleTrips(prisma, Object.fromEntries(allDestinations.map((d) => [d.name, d.id])));
+
+  console.log(`Seed xong: ${destinations.length} điểm đến, ${sampleCount + 1} lịch trình công khai`);
+  console.log(`Tài khoản: ${DEMO_EMAIL} / ${DEMO_PASSWORD}, ${ADMIN_EMAIL} / ${ADMIN_PASSWORD}, tác giả mẫu (…@travelplan.vn) / ${SAMPLE_PASSWORD}`);
 }
 
 main()

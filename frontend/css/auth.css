@@ -57,3 +57,17 @@
   .auth-visual { display: none; }
   .auth-main { padding: var(--space-6) var(--space-4); }
 }
+
+/* Screen 12 Quên mật khẩu, Screen 13 Đặt mật khẩu mới (UC 4, UC 5 · TP-16, TP-17) */
+.auth-back { display: inline-block; margin-bottom: var(--space-4); font-size: var(--fs-meta); color: var(--muted); font-weight: 600; }
+.auth-back:hover { color: var(--ink); }
+.reset-steps { list-style: none; margin: 0 0 var(--space-6); padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); font-size: var(--fs-small); color: var(--muted); }
+.reset-steps li::before { content: ''; display: block; height: 4px; border-radius: 2px; background: var(--border); margin-bottom: var(--space-1); }
+.reset-steps li.done, .reset-steps li.current { color: var(--ink); font-weight: 600; }
+.reset-steps li.done::before { background: var(--success); }
+.reset-steps li.current::before { background: var(--coral); }
+.auth-state { text-align: center; }
+.auth-state-icon { width: 64px; height: 64px; margin: 0 auto var(--space-4); border-radius: 50%; display: grid; place-items: center; font-size: 28px; background: var(--mist, #e3eee8); }
+.auth-state p { color: var(--muted); }
+.auth-state .btn + .btn { margin-top: var(--space-3); }
+.auth-state[hidden], .auth-form[hidden] { display: none; }

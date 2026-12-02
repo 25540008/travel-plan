@@ -1,7 +1,7 @@
 # Render Blueprint: New > Blueprint > chọn repo này. Secret (sync: false) nhập trên trang Render, không commit.
 services:
   - type: web
-    name: travelplan-api
+    name: travel-plan-api
     runtime: node
     rootDir: Backend
     branch: main
@@ -33,7 +33,7 @@ services:
         sync: false
 
   - type: web
-    name: travelplan-web
+    name: travel-plan-web
     runtime: static
     rootDir: frontend
     branch: main
