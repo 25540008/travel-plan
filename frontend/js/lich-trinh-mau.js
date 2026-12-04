@@ -1,7 +1,7 @@
 // Screen 2 Lịch trình mẫu + bộ lọc (UC 7 Xem và lọc lịch trình mẫu; UC 6 B4–B5 khi đến từ Trang chủ). TP-39.
 // Dữ liệu: GET /public/itineraries?page&size&destination&tag&days&budgetMax&sort (TP-36), GET /public/destinations (điểm đến nổi bật).
 // [Dùng lại] và tim (UC 11, UC 12) dùng js/reuse-save.js (TP-40).
-// Bộ lọc nằm trên URL: ?destination=<slug>&start=&days=&tag=MOUNTAIN,FOOD&budgetMax=&sort=. Ô để trống thì bỏ tham số.
+// Bộ lọc nằm trên URL: ?destination=<slug>&start=&days=&tag=MOUNTAIN,FOOD&budgetMax=&sort=&page=. Ô để trống thì bỏ tham số.
 import { get } from './api.js';
 import { pageUrl } from './config.js';
 import { MSG } from './messages.js';
@@ -9,8 +9,10 @@ import { formatMoney } from './format.js';
 import { coverHtml } from './cover.js';
 import { escapeHtml, normalizeText } from './trip-utils.js';
 import { bindReuseSave, loadSaved, markSaved, runPendingAction } from './reuse-save.js';
+import { renderPagination, scrollToList } from './pagination.js';
+import { enhanceDateInput } from './date-input.js';
 
-const SIZE = 12; // UC 7 B2: mỗi trang 12 thẻ
+const SIZE = 9; // mỗi trang 9 thẻ (lưới 3 cột); quá 9 lịch trình mới hiện phân trang
 const BUDGET_MAX = 5_000_000; // thanh kéo 1–5 triệu; kéo hết = không lọc ngân sách
 const TAG_LABEL = {
   BEACH: 'Biển', MOUNTAIN: 'Núi, đồi', OLD_TOWN: 'Phố cổ', FOOD: 'Ẩm thực',
@@ -23,6 +25,7 @@ let destinations = []; // để hiện tên có dấu của slug trên tiêu đ�
 let requestNo = 0;
 
 document.querySelectorAll('[data-link]').forEach((a) => (a.href = pageUrl(a.dataset.link)));
+enhanceDateInput($('inputDeparture')); // hiển thị dd/mm/yyyy
 
 const slugify = (s) => normalizeText(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const daysLabel = (n) => (Number(n) <= 1 ? '1 ngày' : `${n}N${n - 1}Đ`);
@@ -39,7 +42,7 @@ function readUrl() {
   const b = Number(p.get('budgetMax'));
   state.budgetMax = b > 0 ? Math.min(b, BUDGET_MAX) : BUDGET_MAX;
   state.sort = ['popular', 'newest', 'cheapest'].includes(p.get('sort')) ? p.get('sort') : 'popular';
-  state.page = 1;
+  state.page = Math.max(1, Math.floor(Number(p.get('page'))) || 1);
 }
 
 function writeUrl() {
@@ -50,6 +53,7 @@ function writeUrl() {
   if (state.tags.length) p.set('tag', state.tags.join(','));
   if (state.budgetMax < BUDGET_MAX) p.set('budgetMax', String(state.budgetMax));
   if (state.sort !== 'popular') p.set('sort', state.sort);
+  if (state.page > 1) p.set('page', String(state.page));
   const qs = p.toString();
   history.replaceState(null, '', `${location.pathname}${qs ? `?${qs}` : ''}`);
 }
@@ -127,9 +131,9 @@ function summary(total) {
 
 /* ---------- Tải danh sách (B2, B4, B6) ---------- */
 
-async function load({ append = false } = {}) {
+async function load() {
   const grid = $('cardsGrid');
-  const more = $('btnLoadMore');
+  const pager = $('pagination');
   const my = ++requestNo;
   const p = new URLSearchParams({ page: state.page, size: SIZE, sort: state.sort });
   if (state.destination) p.set('destination', state.destination);
@@ -139,34 +143,42 @@ async function load({ append = false } = {}) {
 
   $('headingTitle').textContent = state.destination ? `Lịch trình ${destName(state.destination)}` : 'Lịch trình mẫu';
   grid.setAttribute('aria-busy', 'true');
-  more.disabled = true;
   try {
     const res = await get(`/public/itineraries?${p}`, { auth: false, silent: true });
     if (my !== requestNo) return; // đã có yêu cầu mới hơn
     const items = res.items || [];
-    if (!append) grid.innerHTML = '';
-    if (!items.length && !append) grid.innerHTML = emptyHtml();
-    else grid.insertAdjacentHTML('beforeend', items.map(cardHtml).join(''));
-    $('subSummary').textContent = summary(res.total ?? items.length);
-    more.hidden = !res.hasMore; // B6: hết dữ liệu thì ẩn nút
+    const total = res.total ?? items.length;
+    if (!items.length && total > 0 && state.page > 1) {
+      // trang trên URL vượt quá số trang (dữ liệu đã đổi) → về trang cuối
+      state.page = Math.ceil(total / SIZE);
+      writeUrl();
+      return load();
+    }
+    grid.innerHTML = items.length ? items.map(cardHtml).join('') : emptyHtml();
+    $('subSummary').textContent = summary(total);
+    renderPagination(pager, { page: state.page, total, size: SIZE, onChange: goToPage });
     markSaved(grid);
   } catch (err) {
     if (my !== requestNo) return;
-    if (!append) grid.innerHTML = '';
+    grid.innerHTML = '';
     grid.insertAdjacentHTML(
       'beforeend',
       `<div class="empty-state card plan-empty"><p>${escapeHtml(err.message)}</p>
         <button type="button" class="btn btn-secondary" data-retry>Thử lại</button></div>`,
     );
-    if (append) state.page -= 1;
     $('subSummary').textContent = '';
-    more.hidden = true;
+    pager.hidden = true;
   } finally {
-    if (my === requestNo) {
-      grid.removeAttribute('aria-busy');
-      more.disabled = false;
-    }
+    if (my === requestNo) grid.removeAttribute('aria-busy');
   }
+}
+
+/** Chuyển trang: giữ bộ lọc, ghi ?page= lên URL, cuộn về đầu danh sách. */
+function goToPage(page) {
+  state.page = page;
+  writeUrl();
+  scrollToList($('cardsGrid'));
+  load();
 }
 
 /** Đổi bộ lọc → cập nhật URL, tải lại trang 1 (B4). */
@@ -247,11 +259,6 @@ $('sortDropdown').addEventListener('change', (e) => {
 $('btnResetFilter').addEventListener('click', () => {
   Object.assign(state, { destination: '', start: '', days: '', tags: [], budgetMax: BUDGET_MAX, sort: 'popular' });
   applyFilters();
-});
-
-$('btnLoadMore').addEventListener('click', () => {
-  state.page += 1;
-  load({ append: true });
 });
 
 $('cardsGrid').addEventListener('click', (e) => {

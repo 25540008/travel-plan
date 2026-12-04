@@ -14,6 +14,7 @@ import { MSG } from './messages.js';
 import { isLoggedIn, redirectToLogin, takePendingAction } from './auth.js';
 import { toast, setFlash } from './ui.js';
 import { escapeHtml } from './trip-utils.js';
+import { enhanceDateInput } from './date-input.js';
 
 const DAY_MS = 86_400_000;
 const VN_OFFSET_MS = 7 * 3_600_000;
@@ -60,7 +61,7 @@ function reusePopup({ id, title, days }) {
     </form>`;
   document.body.append(backdrop);
 
-  const start = backdrop.querySelector('#reuse-start');
+  const start = enhanceDateInput(backdrop.querySelector('#reuse-start')); // hiển thị dd/mm/yyyy
   const end = backdrop.querySelector('#reuse-end');
   const error = backdrop.querySelector('#reuse-error');
   const ok = backdrop.querySelector('[data-act="ok"]');

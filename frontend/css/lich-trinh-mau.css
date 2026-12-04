@@ -537,12 +537,6 @@
   color: var(--coral-dark, #b8401c);
 }
 
-.btn-more-container {
-  display: flex;
-  justify-content: center;
-  padding-top: var(--space-4, 16px);
-}
-
 /* Footer */
 .footer-bar {
   background: var(--ink, #10302e);
@@ -602,4 +596,3 @@
 .plan-empty { grid-column: 1 / -1; padding: var(--space-8); text-align: center; display: grid; justify-items: center; gap: var(--space-4); }
 .plan-empty p { margin: 0; }
 .dest-card .cover { width: 100%; height: 100%; object-fit: cover; display: block; }
-.btn-more-container .btn[hidden] { display: none; }

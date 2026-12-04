@@ -7,6 +7,7 @@ import { get, post, put, del } from '../api.js';
 import { MSG, msg } from '../messages.js';
 import { toast, confirmDialog } from '../ui.js';
 import { todayVN, isoDate, budgetStatus, escapeHtml } from '../trip-utils.js';
+import { enhanceDateInput } from '../date-input.js';
 
 // Loại khoản chi: mã API → [tên, màu đậm, màu nền, chữ viết tắt trên icon]
 const CATS = {
@@ -312,7 +313,7 @@ function openExpense(exp = null) {
   const q = (id) => backdrop.querySelector(`#${id}`);
   const desc = q('exp-desc');
   const amount = q('exp-amount');
-  const date = q('exp-date');
+  const date = enhanceDateInput(q('exp-date')); // hiển thị dd/mm/yyyy
   const warn = q('exp-warn');
   const saveBtn = backdrop.querySelector('[data-act="save"]');
   const previousFocus = document.activeElement;

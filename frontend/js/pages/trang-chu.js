@@ -10,6 +10,7 @@ import { MSG } from '../messages.js';
 import { formatMoney, formatMoneyShort, formatDayMonth } from '../format.js';
 import { coverHtml } from '../cover.js';
 import { todayVN, isoDate, daysBetween, normalizeText, escapeHtml } from '../trip-utils.js';
+import { enhanceDateInput } from '../date-input.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -89,7 +90,7 @@ function nextWeekday(weekday, from = todayVN()) {
 
 const form = $('search-form');
 const destInput = $('q-dest');
-const startInput = $('q-start');
+const startInput = enhanceDateInput($('q-start')); // hiển thị dd/mm/yyyy
 const suggestEl = $('dest-suggest');
 let mode = 'templates';
 let destinations = []; // dùng cho ô gợi ý

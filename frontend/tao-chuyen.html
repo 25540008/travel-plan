@@ -25,10 +25,6 @@
     <form id="trip-form" novalidate>
       <div class="trip-form-head">
         <h1 id="form-title">Tạo chuyến đi mới</h1>
-        <div class="trip-form-actions">
-          <button type="button" class="btn btn-secondary" id="cancel-btn">Hủy</button>
-          <button type="submit" class="btn btn-primary">Lưu chuyến đi</button>
-        </div>
       </div>
 
       <div class="trip-form-grid">
@@ -124,6 +120,11 @@
           <p class="eyebrow">Xem trước</p>
           <div id="preview"></div>
           <p class="meta">Ảnh bìa đặt sau, ở trang chi tiết chuyến.</p>
+          <!-- Nút lưu đi cùng khung xem trước (dính khi cuộn); màn hình nhỏ thành thanh cố định ở đáy -->
+          <div class="trip-form-actions">
+            <button type="submit" class="btn btn-primary">Lưu chuyến đi</button>
+            <button type="button" class="btn btn-secondary" id="cancel-btn">Hủy</button>
+          </div>
         </aside>
       </div>
     </form>

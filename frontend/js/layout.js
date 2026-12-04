@@ -120,7 +120,6 @@ function renderFooter(el) {
             <ul>
               <li><a href="${pageUrl('createTrip')}">Tạo chuyến đi</a></li>
               <li><a href="${pageUrl('templates')}">Lịch trình mẫu</a></li>
-              <li><a href="${pageUrl('myTrips')}">Quỹ chuyến đi</a></li>
             </ul>
           </div>
           <div>

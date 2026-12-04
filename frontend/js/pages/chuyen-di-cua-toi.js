@@ -8,6 +8,7 @@ import { formatDayMonth, formatDuration } from '../format.js';
 import { coverHtml } from '../cover.js';
 import { showDeletedFlash } from '../trip-delete.js';
 import { tripStatus, budgetStatus, itemCount, spentOf, normalizeText, escapeHtml } from '../trip-utils.js';
+import { renderPagination, scrollToList } from '../pagination.js';
 
 const TABS = [
   { key: 'all', label: 'Tất cả' },
@@ -19,11 +20,15 @@ const TABS = [
 // Đang đi lên đầu, rồi sắp đi (gần nhất trước), cuối cùng đã đi (mới nhất trước).
 const ORDER = { ongoing: 0, upcoming: 1, past: 2 };
 
-const state = { trips: [], tab: 'all', q: '' };
+// Mỗi trang 9 chuyến; quá 9 chuyến mới hiện phân trang. Danh sách đã tải hết một lần nên chia trang ngay trên trình duyệt.
+const PAGE_SIZE = 9;
+
+const state = { trips: [], tab: 'all', q: '', page: 1 };
 
 const grid = document.getElementById('trip-grid');
 const tabsEl = document.getElementById('tabs');
 const empty = document.getElementById('empty');
+const pager = document.getElementById('pagination');
 
 document.querySelectorAll('[data-link]').forEach((a) => (a.href = pageUrl(a.dataset.link)));
 
@@ -74,12 +79,6 @@ function cardHtml(trip) {
     </a>`;
 }
 
-const newCardHtml = () => `
-  <a class="trip-card trip-card-new" href="${pageUrl('createTrip')}">
-    <span class="plus" aria-hidden="true">+</span>
-    <span>Tạo chuyến mới</span>
-  </a>`;
-
 function renderGrid() {
   grid.removeAttribute('aria-busy');
   if (!state.trips.length) {
@@ -87,6 +86,7 @@ function renderGrid() {
     tabsEl.hidden = true;
     empty.hidden = false;
     empty.querySelector('p').textContent = MSG['MSG 15'];
+    pager.hidden = true;
     return;
   }
   const q = normalizeText(state.q.trim());
@@ -95,8 +95,20 @@ function renderGrid() {
       (state.tab === 'all' || t.status.key === state.tab) &&
       (!q || normalizeText(t.title).includes(q) || normalizeText(t.destination).includes(q)),
   );
-  grid.innerHTML =
-    (list.length ? list.map(cardHtml).join('') : '<p class="meta grid-note">Không có chuyến nào khớp.</p>') + newCardHtml();
+  const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+  state.page = Math.min(state.page, pages);
+  const pageItems = list.slice((state.page - 1) * PAGE_SIZE, state.page * PAGE_SIZE);
+  grid.innerHTML = list.length ? pageItems.map(cardHtml).join('') : '<p class="meta grid-note">Không có chuyến nào khớp.</p>';
+  renderPagination(pager, {
+    page: state.page,
+    total: list.length,
+    size: PAGE_SIZE,
+    onChange: (page) => {
+      state.page = page;
+      renderGrid();
+      scrollToList(tabsEl);
+    },
+  });
 }
 
 function render() {
@@ -109,12 +121,14 @@ tabsEl.addEventListener('click', (e) => {
   const tab = e.target.closest('[data-tab]');
   if (!tab) return;
   state.tab = tab.dataset.tab;
+  state.page = 1;
   renderTabs();
   renderGrid();
 });
 
 document.getElementById('search').addEventListener('input', (e) => {
   state.q = e.target.value;
+  state.page = 1;
   renderGrid();
 });
 
