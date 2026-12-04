@@ -5,7 +5,7 @@ import { get } from '../api.js';
 import { requireLogin } from '../auth.js';
 import { toDate, formatTime, formatDuration } from '../format.js';
 import { coverHtml } from '../cover.js';
-import { weatherIcon, loadWeather, findRainWarning, FORECAST_DAYS } from '../weather.js';
+import { weatherIcon, loadWeather, findRainWarnings, FORECAST_DAYS } from '../weather.js';
 import { deleteTrip } from '../trip-delete.js';
 import { showFlash } from '../ui.js';
 import { takePendingSpot } from '../add-to-trip.js';
@@ -17,12 +17,11 @@ import {
 const WEEKDAY = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
 const WEEKDAY_SHORT = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
 const OFF_SCHEDULE = 'off';
-const MOTORBIKE_KMH = 25;
 
 const params = new URLSearchParams(location.search);
 const tripId = Number(params.get('id'));
 
-const state = { trip: null, items: [], days: [], selected: 1, weather: null, rainItemId: null };
+const state = { trip: null, items: [], days: [], selected: 1, weather: null, rainItems: new Map() };
 
 const $ = (id) => document.getElementById(id);
 const pad = (n) => String(n).padStart(2, '0');
@@ -59,6 +58,8 @@ function initialDay() {
 const sortByTime = (items) => [...items].sort((a, b) => minutesOf(a.startTime) - minutesOf(b.startTime));
 
 /* ---------- Khoảng cách ---------- */
+// Tổng quãng đường = cộng quãng đường bộ của từng đoạn điểm i → i + 1 (GET /public/route, OSRM).
+// API lỗi hoặc chậm → tạm dùng khoảng cách đường chim bay và ghi rõ.
 
 const hasCoords = (o) => o && o.latitude != null && o.longitude != null && !Number.isNaN(Number(o.latitude));
 
@@ -130,10 +131,13 @@ function renderDayList() {
 
 /* ---------- Thời tiết theo giờ + cảnh báo mưa ---------- */
 
+/** Ô dự báo 3 tiếng: '06:00' → '06:00–09:00'. */
+const slotLabel = (time) => `${time}–${pad(Math.min(24, Math.floor(minutesOf(time) / 60) + 3))}:00`;
+
 function renderWeather(day, items) {
   const box = $('weather-box');
   const hours = day ? state.weather?.hourly?.[day.iso] : null;
-  state.rainItemId = null;
+  state.rainItems = new Map(); // id hoạt động → ô giờ mưa, để tô đỏ trên timeline
   if (!hours?.length) {
     box.hidden = true;
     return;
@@ -150,20 +154,36 @@ function renderWeather(day, items) {
     )
     .join('');
 
-  const warn = findRainWarning(hours, items);
-  state.rainItemId = warn?.item.id ?? null;
+  const warns = findRainWarnings(hours, items);
+  warns.forEach((w) => state.rainItems.set(w.item.id, w.hour));
   const alert = $('rain-alert');
-  alert.hidden = !warn;
-  if (!warn) return;
-  const part = minutesOf(warn.hour.time) >= 12 * 60 ? 'Chiều nay' : 'Sáng nay';
-  const when = day.iso === isoDate(todayVN()) ? part : `Ngày ${day.index}`;
+  alert.hidden = !warns.length;
+  if (!warns.length) return;
+  const today = day.iso === isoDate(todayVN());
+  const editLink = (w) => `<button type="button" class="link" data-action="edit-item" data-item="${w.item.id}">Đổi giờ</button>`;
+  if (warns.length === 1) {
+    const [w] = warns;
+    const when = today ? (minutesOf(w.hour.time) >= 12 * 60 ? 'Chiều nay' : 'Sáng nay') : `Ngày ${day.index}`;
+    alert.innerHTML = `
+      ${weatherIcon(61)}
+      <div>
+        <strong>${when} có thể mưa (${w.hour.rainChance}%) từ ${w.hour.time}</strong>
+        <p>${escapeHtml(w.item.activity)} là hoạt động ngoài trời. Nên mang áo mưa hoặc đổi sang giờ khác.</p>
+      </div>
+      ${editLink(w)}`;
+    return;
+  }
   alert.innerHTML = `
     ${weatherIcon(61)}
     <div>
-      <strong>${when} có thể mưa (${warn.hour.rainChance}%) từ ${warn.hour.time}</strong>
-      <p>${escapeHtml(warn.item.activity)} là hoạt động ngoài trời. Nên mang áo mưa hoặc đổi sang giờ khác.</p>
-    </div>
-    <button type="button" class="link" data-action="edit-item" data-item="${warn.item.id}">Đổi giờ</button>`;
+      <strong>${today ? 'Hôm nay' : `Ngày ${day.index}`} có thể mưa ở ${warns.length} hoạt động ngoài trời</strong>
+      <ul class="rain-list">
+        ${warns
+          .map((w) => `<li><span>${escapeHtml(w.item.activity)} · ${w.hour.rainChance}% (${slotLabel(w.hour.time)})</span>${editLink(w)}</li>`)
+          .join('')}
+      </ul>
+      <p>Nên mang áo mưa hoặc đổi sang giờ khác.</p>
+    </div>`;
 }
 
 /* ---------- Timeline ---------- */
@@ -178,22 +198,17 @@ function renderTimeline(items, isOffSchedule) {
   timeline.innerHTML = items
     .map((item, i) => {
       const clash = overlaps.get(item);
-      const next = items[i + 1];
-      let travel = '';
-      if (next && hasCoords(item) && hasCoords(next)) {
-        const km = distanceKm(item, next);
-        travel = `<p class="travel meta">Xe máy · ${Math.max(5, Math.round((km / MOTORBIKE_KMH) * 60))} phút</p>`;
-      }
+      const rain = state.rainItems.get(item.id);
       const offDate = isOffSchedule ? `<span class="meta">${dayMonth(toDate(item.activityDate))}</span>` : '';
       return `
-        <li class="tl-item${clash ? ' is-clash' : ''}${item.id === state.rainItemId ? ' is-rain' : ''}" data-item="${item.id}">
+        <li class="tl-item${clash ? ' is-clash' : ''}${rain ? ' is-rain' : ''}" data-item="${item.id}">
           <div class="tl-time"><strong>${formatTime(item.startTime)}</strong><span>${formatTime(item.endTime)}</span>${offDate}</div>
           <span class="tl-dot">${i + 1}</span>
           <div class="tl-body">
             <article class="tl-card">
               <div class="tl-card-head">
                 <div>
-                  <h3>${escapeHtml(item.activity)}</h3>
+                  <h3><button type="button" class="tl-title" data-action="edit-item" data-item="${item.id}" title="Bấm để sửa">${escapeHtml(item.activity)}</button></h3>
                   ${item.location ? `<p class="meta">${escapeHtml(item.location)}</p>` : ''}
                 </div>
                 <div class="item-menu">
@@ -204,6 +219,7 @@ function renderTimeline(items, isOffSchedule) {
                   </ul>
                 </div>
               </div>
+              ${rain ? `<p class="tl-rain">☔ Có thể mưa ${rain.rainChance}% (${slotLabel(rain.time)})</p>` : ''}
               ${item.note ? `<p class="tl-note">${escapeHtml(item.note)}</p>` : ''}
               ${clash
                 ? `<p class="tl-clash">⚠ Trùng giờ với ${clash
@@ -211,7 +227,6 @@ function renderTimeline(items, isOffSchedule) {
                   .join(', ')}</p>`
                 : ''}
             </article>
-            ${travel}
           </div>
         </li>`;
     })
@@ -219,6 +234,27 @@ function renderTimeline(items, isOffSchedule) {
 }
 
 /* ---------- Bản đồ (Leaflet + OpenStreetMap) ---------- */
+
+async function renderDistance(points, token) {
+  const el = $('map-distance');
+  if (points.length < 2) {
+    el.textContent = points.length ? '' : 'Hoạt động chưa có toạ độ trên bản đồ';
+    return;
+  }
+  el.textContent = 'Đang tính quãng đường…';
+  let text;
+  try {
+    const route = await get(`/public/route?points=${points.map((p) => p.join(',')).join(';')}`, { auth: false, silent: true });
+    text = `Tổng quãng đường bộ ≈ ${formatKm(Number(route.totalKm))} km`;
+  } catch {
+    let air = 0;
+    for (let i = 1; i < points.length; i++) {
+      air += distanceKm({ latitude: points[i - 1][0], longitude: points[i - 1][1] }, { latitude: points[i][0], longitude: points[i][1] });
+    }
+    text = `Tổng quãng đường ≈ ${formatKm(air)} km (đường chim bay)`;
+  }
+  if (token === mapToken) el.textContent = text; // bỏ kết quả cũ khi đã đổi sang ngày khác
+}
 
 let mapPromise = null; // bản đồ (Google Maps hoặc Leaflet) tạo một lần, js/maps.js
 let mapToken = 0;
@@ -233,15 +269,9 @@ function renderMap(items) {
     link.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(t.address || t.destination)}`;
   }
 
-  let total = 0;
-  for (let i = 1; i < points.length; i++) {
-    total += distanceKm({ latitude: points[i - 1][0], longitude: points[i - 1][1] }, { latitude: points[i][0], longitude: points[i][1] });
-  }
-  $('map-distance').textContent = points.length > 1
-    ? `Tổng quãng đường ≈ ${formatKm(total)} km`
-    : points.length ? '' : 'Hoạt động chưa có toạ độ trên bản đồ';
-
   const token = ++mapToken;
+  renderDistance(points, token);
+
   mapPromise ||= createMap($('map'), { center: [16.0, 107.5], zoom: 5 });
   mapPromise.then((view) => {
     if (token !== mapToken) return; // đã có lần vẽ mới hơn (đổi ngày nhanh)
@@ -322,6 +352,13 @@ document.addEventListener('click', (e) => {
     list.hidden = !list.hidden;
     menuBtn.setAttribute('aria-expanded', String(!list.hidden));
     return;
+  }
+
+  // H6-1: bấm vào thẻ hoạt động (ngoài nút, link) là mở Sửa
+  const card = e.target.closest('.tl-card');
+  if (card && !e.target.closest('button, a, .item-menu') && state.trip) {
+    const id = card.closest('[data-item]')?.dataset.item;
+    if (id && !getSelection()?.toString()) return emit('edit-item', { item: findItem(id) });
   }
 
   const btn = e.target.closest('[data-action]');

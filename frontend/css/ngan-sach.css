@@ -49,6 +49,9 @@
 .budget-item-name small { color: var(--muted); display: block; }
 .budget-empty { padding: var(--space-4) 0; }
 
+.budget-ic { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; flex: none; }
+.budget-ic svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
 .expense-modal { max-width: 460px; max-height: calc(100vh - 32px); overflow: auto; }
 .expense-modal h2 { margin: 0 0 var(--space-4); font-size: var(--fs-h3); }
 .expense-modal label i { color: var(--coral); font-style: normal; }
@@ -74,3 +77,7 @@
   .expense-backdrop { align-items: end; padding: 0; }
   .expense-modal { border-radius: 16px 16px 0 0; max-width: none; max-height: 92vh; }
 }
+
+/* H6-2: dấu › cho biết dòng khoản chi bấm được để sửa (cả trên điện thoại) */
+.budget-item-go { color: var(--muted); font-size: 20px; line-height: 1; margin-left: 4px; }
+.budget-item:hover .budget-item-go { color: var(--coral); }

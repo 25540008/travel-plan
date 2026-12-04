@@ -4,6 +4,7 @@ import { get } from '../api.js';
 import { coverHtml } from '../cover.js';
 import { formatMoney, formatTime, formatDuration, toDate } from '../format.js';
 import { escapeHtml } from '../trip-utils.js';
+import { bindReuseSave, runPendingAction } from '../reuse-save.js';
 
 const WEEKDAY = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
 const pad = (n) => String(n).padStart(2, '0');
@@ -52,6 +53,11 @@ async function load() {
   ].join(' · ');
   $('trip-desc').textContent = t.description || '';
 
+  // H7-2: người xem dùng lại ngay lịch trình được chia sẻ (UC 11, js/reuse-save.js)
+  const reuse = $('btn-reuse');
+  Object.assign(reuse.dataset, { id: String(t.id ?? id), title: t.title, days: String(t.totalDays || 1) });
+  $('share-cta').hidden = false;
+
   $('days').innerHTML = Array.from({ length: t.totalDays }, (_, i) => {
     const d = new Date(s.getFullYear(), s.getMonth(), s.getDate() + i);
     const iso = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -64,5 +70,6 @@ async function load() {
   }).join('');
 }
 
+bindReuseSave($('trip-head'));
 if (!id) notFound();
-else load();
+else load().then(runPendingAction);

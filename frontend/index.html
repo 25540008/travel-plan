@@ -36,7 +36,7 @@
           <span>Đang hot cuối tuần này: <strong id="hot-name"></strong></span>
         </a>
         <h1 class="display">Lên kèo. Chốt lịch.<br>Xách balo đi.</h1>
-        <p class="hero-lead">Khám phá lịch trình người khác đã đi thật, dùng lại chỉ với một cú bấm, rồi tự xếp giờ và quỹ cho cả nhóm.</p>
+        <p class="hero-lead">Khám phá lịch trình người khác đã đi thật, dùng lại chỉ với một cú bấm, rồi tự xếp giờ và theo dõi chi tiêu của chuyến.</p>
       </div>
     </section>
 
@@ -62,9 +62,10 @@
           <div class="search-field" data-hide-for="destinations">
             <label for="q-days">Số ngày</label>
             <select id="q-days" name="days">
+              <option value="" selected>Bất kỳ</option>
               <option value="1">1 ngày</option>
               <option value="2">2 ngày 1 đêm</option>
-              <option value="3" selected>3 ngày 2 đêm</option>
+              <option value="3">3 ngày 2 đêm</option>
               <option value="4">4 ngày 3 đêm</option>
               <option value="5">5 ngày trở lên</option>
             </select>
@@ -72,10 +73,10 @@
           <div class="search-field" data-hide-for="destinations create">
             <label for="q-budget">Ngân sách</label>
             <select id="q-budget" name="budgetMax">
+              <option value="" selected>Không giới hạn</option>
               <option value="2000000">Dưới 2 triệu</option>
-              <option value="5000000" selected>Dưới 5 triệu</option>
+              <option value="5000000">Dưới 5 triệu</option>
               <option value="10000000">Dưới 10 triệu</option>
-              <option value="">Không giới hạn</option>
             </select>
           </div>
         </div>
@@ -154,7 +155,7 @@
         </svg>
         <div class="cta-inner">
           <h2>Chuyến tiếp theo của bạn<br>bắt đầu từ đây</h2>
-          <p>Tạo chuyến đi, xếp lịch từng ngày và ghi quỹ chung. Miễn phí, chỉ bạn thấy chuyến của mình.</p>
+          <p>Tạo chuyến đi, xếp lịch từng ngày và theo dõi chi tiêu. Miễn phí, chỉ bạn thấy chuyến của mình.</p>
           <div class="cta-actions">
             <a class="btn btn-primary" id="cta-create">Tạo chuyến đi</a>
             <a class="btn btn-secondary" data-link="templates">Xem lịch trình mẫu</a>

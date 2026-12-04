@@ -37,6 +37,16 @@ async function verifyTripOwnership(tripId, userId) {
   return trip;
 }
 
+/** H5-2: ngày hoạt động phải nằm trong khoảng ngày của chuyến (MSG 3). */
+function assertDateInTrip(trip, isoDate) {
+  const day = String(isoDate).slice(0, 10);
+  const from = new Date(trip.startDate).toISOString().slice(0, 10);
+  const to = new Date(trip.endDate).toISOString().slice(0, 10);
+  if (day < from || day > to) {
+    throw AppError.badRequest('MSG 3', 'Ngày hoạt động phải nằm trong khoảng ngày của chuyến đi.');
+  }
+}
+
 function detectOverlaps(items) {
   return items.map((item) => {
     const overlappingWith = items.filter(
@@ -105,7 +115,8 @@ export async function getTripItinerary(tripId, userId, queryDate) {
 
 export async function addItineraryItem(tripId, userId, data) {
   const tId = parseId(tripId);
-  await verifyTripOwnership(tId, userId);
+  const trip = await verifyTripOwnership(tId, userId);
+  assertDateInTrip(trip, data.activityDate);
 
   const targetDate = new Date(`${data.activityDate}T00:00:00Z`);
   const startTimeObj = parseTimeString(data.startTime);
@@ -166,7 +177,8 @@ export async function updateItineraryItem(tripId, itemId, userId, updateData) {
   const tId = parseId(tripId);
   const itId = parseId(itemId);
 
-  await verifyTripOwnership(tId, userId);
+  const trip = await verifyTripOwnership(tId, userId);
+  if (updateData.activityDate) assertDateInTrip(trip, updateData.activityDate);
 
   const existing = await prisma.itineraryItem.findUnique({
     where: { id: itId },

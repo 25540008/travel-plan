@@ -82,17 +82,26 @@ export async function loadWeather(lat, lng) {
 }
 
 // Hoạt động ngoài trời: đoán theo tên/địa điểm vì bảng itinerary_items chưa có cột riêng.
-const OUTDOOR = /(đồi|thác|hồ|biển|bãi|đảo|núi|đèo|rừng|vườn|công viên|chợ|dạo|săn mây|trekking|leo|tắm|cánh đồng|ruộng|đồi chè|cắm trại|picnic|chèo|lặn|đạp xe|phố đi bộ)/i;
+const OUTDOOR = /(đồi|thác|hồ|biển|bãi|đảo|núi|đèo|dốc|cổng trời|mỏm|cột cờ|sông|suối|hang|động|rừng|vườn|công viên|chợ|dạo|ngắm|check-in|săn mây|phượt|trekking|leo|tắm|cánh đồng|ruộng|đồi chè|cắm trại|picnic|chèo|lặn|đạp xe|phố đi bộ)/i;
 export const isOutdoor = (item) => OUTDOOR.test(`${item.activity} ${item.location || ''}`);
 
-/** Giờ mưa ≥ 60% (ô 3 tiếng) trùng hoạt động ngoài trời → { hour, item } đầu tiên, không có thì null. */
-export function findRainWarning(hours, items) {
-  for (const hour of hours) {
-    if ((hour.rainChance ?? 0) < RAIN_ALERT) continue;
-    const from = minutesOf(hour.time);
-    const to = from + 180;
-    const item = items.find((it) => isOutdoor(it) && minutesOf(it.startTime) < to && from < minutesOf(it.endTime));
-    if (item) return { hour, item };
+/**
+ * Mọi hoạt động ngoài trời trùng ít nhất một ô giờ (3 tiếng) có khả năng mưa ≥ 60%.
+ * Trả [{ item, hour }] theo thứ tự hoạt động; hour là ô mưa cao nhất trong giờ của hoạt động (bằng nhau thì ô sớm hơn).
+ */
+export function findRainWarnings(hours, items) {
+  const rainy = hours.filter((h) => (h.rainChance ?? 0) >= RAIN_ALERT);
+  const result = [];
+  for (const item of items) {
+    if (!isOutdoor(item)) continue;
+    const start = minutesOf(item.startTime);
+    const end = minutesOf(item.endTime);
+    let worst = null;
+    for (const hour of rainy) {
+      const from = minutesOf(hour.time);
+      if (start < from + 180 && from < end && (!worst || hour.rainChance > worst.rainChance)) worst = hour;
+    }
+    if (worst) result.push({ item, hour: worst });
   }
-  return null;
+  return result;
 }
