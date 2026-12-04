@@ -131,6 +131,27 @@ describe('Itinerary APIs [TP-26]', () => {
       expect(res.body.code).toBe('MSG 29');
     });
 
+    it('H5-2: trả về 400 MSG 3 khi ngày hoạt động nằm ngoài khoảng ngày chuyến', async () => {
+      for (const activityDate of ['2026-10-22', '2026-10-26']) {
+        const res = await request(app)
+          .post(`/api/trips/${testTrip.id}/itinerary`)
+          .set('Authorization', `Bearer ${token1}`)
+          .send({ activityDate, startTime: '09:00', endTime: '10:00', activity: 'Ngoài lịch' });
+        expect(res.status).toBe(400);
+        expect(res.body.code).toBe('MSG 3');
+      }
+    });
+
+    it('H5-2: nhận ngày đầu và ngày cuối chuyến', async () => {
+      for (const activityDate of ['2026-10-23', '2026-10-25']) {
+        const res = await request(app)
+          .post(`/api/trips/${testTrip.id}/itinerary`)
+          .set('Authorization', `Bearer ${token1}`)
+          .send({ activityDate, startTime: '20:00', endTime: '21:00', activity: 'Đầu/cuối chuyến' });
+        expect(res.status).toBe(201);
+      }
+    });
+
     it('CBR 7: vẫn lưu thành công nhưng có trường warning cảnh báo trùng giờ', async () => {
       const res = await request(app)
         .post(`/api/trips/${testTrip.id}/itinerary`)
@@ -148,6 +169,16 @@ describe('Itinerary APIs [TP-26]', () => {
   });
 
   describe('PUT & DELETE /api/trips/:id/itinerary/:itemId', () => {
+    it('H5-2: không cho đổi ngày hoạt động ra ngoài khoảng ngày chuyến', async () => {
+      const target = await prisma.itineraryItem.findFirst({ where: { tripId: testTrip.id } });
+      const res = await request(app)
+        .put(`/api/trips/${testTrip.id}/itinerary/${target.id}`)
+        .set('Authorization', `Bearer ${token1}`)
+        .send({ activityDate: '2026-11-01' });
+      expect(res.status).toBe(400);
+      expect(res.body.code).toBe('MSG 3');
+    });
+
     it('sửa hoạt động thành công', async () => {
       const targetId = createdItemId || (await prisma.itineraryItem.findFirst({ where: { tripId: testTrip.id } }))?.id;
 

@@ -596,3 +596,48 @@
 .plan-empty { grid-column: 1 / -1; padding: var(--space-8); text-align: center; display: grid; justify-items: center; gap: var(--space-4); }
 .plan-empty p { margin: 0; }
 .dest-card .cover { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* Gợi ý nhỏ cạnh nhãn ô tìm kiếm */
+.search-hint { font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--muted, #4a5e5b); }
+
+/* Bộ lọc dạng ngăn kéo trên mobile (H7-1): desktop ẩn nút mở/đóng */
+.filter-toggle, .filter-close, .filter-apply, .filter-backdrop { display: none; }
+.filter-toggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.filter-count {
+  display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; margin-left: 6px;
+  border-radius: 999px; background: var(--coral, #d9512c); color: var(--white, #fff); font-size: 12px; font-weight: 700;
+}
+.filter-count[hidden] { display: none; }
+
+@media (max-width: 768px) {
+  .results-top { flex-wrap: wrap; gap: var(--space-3, 12px); }
+  .filter-toggle { display: inline-flex; align-items: center; gap: 6px; }
+  .sidebar {
+    position: fixed; inset: 0 0 0 auto; z-index: 60;
+    width: min(360px, 88vw); border-radius: 0; border: 0;
+    overflow-y: auto; transform: translateX(100%); visibility: hidden;
+    transition: transform .25s ease, visibility .25s;
+    box-shadow: -12px 0 32px rgba(16, 48, 46, .18);
+  }
+  .sidebar.is-open { transform: none; visibility: visible; }
+  .filter-header { gap: var(--space-3, 12px); }
+  .filter-header h3 { margin-right: auto; }
+  .filter-close {
+    display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+    border: 1px solid var(--border, #dce3df); background: var(--white, #fff); font-size: 16px; cursor: pointer;
+  }
+  .filter-apply { display: block; width: 100%; margin-top: auto; }
+  .filter-backdrop:not([hidden]) { display: block; position: fixed; inset: 0; z-index: 55; background: rgba(16, 48, 46, .45); }
+}
+@media (prefers-reduced-motion: reduce) { .sidebar { transition: none; } }
+
+/* H7-1: "Điểm đến nổi bật" trên mobile là một hàng cuộn ngang, kết quả lên gần hơn */
+@media (max-width: 768px) {
+  .dest-grid {
+    display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: var(--space-3, 12px);
+    margin-inline: calc(-1 * var(--space-4, 16px)); padding: 0 var(--space-4, 16px) var(--space-2, 8px);
+    scrollbar-width: none;
+  }
+  .dest-grid::-webkit-scrollbar { display: none; }
+  .dest-grid .dest-card { flex: 0 0 42%; scroll-snap-align: start; }
+}

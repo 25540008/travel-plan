@@ -45,18 +45,8 @@
           <input type="text" id="inputDestination" class="search-input" placeholder="Đà Lạt, Hội An…" autocomplete="off">
         </div>
         <div class="search-col">
-          <label class="search-label" for="inputDeparture">KHỞI HÀNH</label>
+          <label class="search-label" for="inputDeparture">KHỞI HÀNH <span class="search-hint">(điền sẵn khi Dùng lại)</span></label>
           <input type="date" id="inputDeparture" class="search-input">
-        </div>
-        <div class="search-col">
-          <label class="search-label" for="inputDays">SỐ NGÀY</label>
-          <select id="inputDays" class="search-input">
-            <option value="">Bất kỳ</option>
-            <option value="1">1 ngày</option>
-            <option value="2">2N1Đ</option>
-            <option value="3">3N2Đ</option>
-            <option value="4">4 ngày+</option>
-          </select>
         </div>
         <button type="submit" class="search-btn">Tìm</button>
       </form>
@@ -74,10 +64,12 @@
 
   <!-- BỘ LỌC VÀ LƯỚI LỊCH TRÌNH -->
   <main class="container main-layout">
-    <aside class="sidebar">
+    <div class="filter-backdrop" id="filterBackdrop" hidden></div>
+    <aside class="sidebar" id="filterPanel" aria-label="Bộ lọc">
       <div class="filter-header">
         <h3>Bộ lọc</h3>
         <button type="button" class="btn-reset" id="btnResetFilter">Xóa lọc</button>
+        <button type="button" class="filter-close" id="btnFilterClose" aria-label="Đóng bộ lọc">✕</button>
       </div>
 
       <!-- Kiểu chuyến đi -->
@@ -85,8 +77,16 @@
         <div class="filter-group-title">Kiểu chuyến đi</div>
         <div class="filter-list" id="tagsList">
           <label class="filter-checkbox-label">
+            <input type="checkbox" value="BEACH">
+            <span>Biển</span>
+          </label>
+          <label class="filter-checkbox-label">
             <input type="checkbox" value="MOUNTAIN">
             <span>Núi, đồi</span>
+          </label>
+          <label class="filter-checkbox-label">
+            <input type="checkbox" value="OLD_TOWN">
+            <span>Phố cổ</span>
           </label>
           <label class="filter-checkbox-label">
             <input type="checkbox" value="FOOD">
@@ -133,6 +133,8 @@
           <span id="budgetMaxLabel">5 triệu</span>
         </div>
       </div>
+
+      <button type="button" class="btn btn-primary filter-apply" id="btnFilterApply">Xem kết quả</button>
     </aside>
 
     <!-- Cột kết quả -->
@@ -142,6 +144,12 @@
           <h2 id="headingTitle">Lịch trình mẫu</h2>
           <p id="subSummary" aria-live="polite"></p>
         </div>
+
+        <button type="button" class="btn btn-secondary filter-toggle" id="btnFilterToggle"
+          aria-controls="filterPanel" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+          Bộ lọc<span class="filter-count" id="filterCount" hidden></span>
+        </button>
 
         <div class="sort-box">
           <label for="sortDropdown">Sắp xếp</label>

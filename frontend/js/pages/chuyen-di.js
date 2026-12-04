@@ -208,7 +208,7 @@ function renderTimeline(items, isOffSchedule) {
             <article class="tl-card">
               <div class="tl-card-head">
                 <div>
-                  <h3>${escapeHtml(item.activity)}</h3>
+                  <h3><button type="button" class="tl-title" data-action="edit-item" data-item="${item.id}" title="Bấm để sửa">${escapeHtml(item.activity)}</button></h3>
                   ${item.location ? `<p class="meta">${escapeHtml(item.location)}</p>` : ''}
                 </div>
                 <div class="item-menu">
@@ -352,6 +352,13 @@ document.addEventListener('click', (e) => {
     list.hidden = !list.hidden;
     menuBtn.setAttribute('aria-expanded', String(!list.hidden));
     return;
+  }
+
+  // H6-1: bấm vào thẻ hoạt động (ngoài nút, link) là mở Sửa
+  const card = e.target.closest('.tl-card');
+  if (card && !e.target.closest('button, a, .item-menu') && state.trip) {
+    const id = card.closest('[data-item]')?.dataset.item;
+    if (id && !getSelection()?.toString()) return emit('edit-item', { item: findItem(id) });
   }
 
   const btn = e.target.closest('[data-action]');

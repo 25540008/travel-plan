@@ -124,15 +124,23 @@ function renderFooter(el) {
           </div>
           <div>
             <h4>Tài khoản</h4>
-            <ul>
-              <li><a href="${pageUrl('login')}">Đăng nhập</a></li>
-              <li><a href="${pageUrl('register')}">Đăng ký</a></li>
+            <ul>${isLoggedIn()
+              ? `<li><a href="${pageUrl('myTrips')}">Chuyến đi của tôi</a></li>
+              <li><button type="button" class="footer-link" data-action="footer-logout">Đăng xuất</button></li>`
+              : `<li><a href="${pageUrl('login')}">Đăng nhập</a></li>
+              <li><a href="${pageUrl('register')}">Đăng ký</a></li>`}
             </ul>
           </div>
         </div>
         <div class="footer-bottom">© ${new Date().getFullYear()} travelplan</div>
       </div>
     </footer>`;
+  // H1-1: footer đọc trạng thái đăng nhập như header
+  document.querySelector('[data-action="footer-logout"]')?.addEventListener('click', async () => {
+    if (!(await confirmDialog(msg('MSG 26'), { okText: 'Đăng xuất' }))) return;
+    clearSession();
+    location.href = pageUrl('home');
+  });
 }
 
 const headerEl = document.getElementById('site-header');

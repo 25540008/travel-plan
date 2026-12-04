@@ -263,7 +263,23 @@ placeList.addEventListener('mousedown', (e) => {
   choosePlace(placeResults[Number(li.dataset.i)]);
 });
 
-placeInput.addEventListener('blur', () => setTimeout(closePlaces, 150));
+placeInput.addEventListener('blur', () => setTimeout(() => {
+  closePlaces();
+  syncPlaceHint(true);
+}, 150));
+
+/** CW-3: nhắc chọn gợi ý; gõ tay mà rời ô thì cảnh báo sẽ không có bản đồ và thời tiết. */
+function syncPlaceHint(left = false) {
+  const hint = $('place-hint');
+  const pinned = state.place?.latitude != null;
+  const typed = placeInput.value.trim().length > 0;
+  hint.hidden = pinned;
+  const warn = !pinned && typed && left;
+  hint.classList.toggle('is-warn', warn);
+  hint.textContent = warn
+    ? 'Chưa chọn từ gợi ý: chuyến vẫn lưu được nhưng sẽ không có bản đồ và dự báo thời tiết.'
+    : 'Chọn một gợi ý trong danh sách để chuyến có bản đồ và dự báo thời tiết.';
+}
 
 function choosePlace(r) {
   if (!r) return;
@@ -276,6 +292,7 @@ function choosePlace(r) {
 
 function setPlace(place) {
   state.place = place;
+  syncPlaceHint();
   const box = $('place-pin');
   if (!place || place.latitude == null || place.longitude == null) {
     box.hidden = true;

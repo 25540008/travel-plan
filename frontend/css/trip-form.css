@@ -109,3 +109,8 @@
   color: var(--white);
 }
 .tag-chip:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+
+/* Nhắc chọn điểm đến từ gợi ý (CW-3) */
+.place-hint { margin: var(--space-2, 8px) 0 0; font-size: var(--fs-meta, 14px); color: var(--muted, #4a5e5b); }
+.place-hint.is-warn { color: #9a3412; background: #fff4e5; border-radius: 8px; padding: 6px 10px; }
+.place-hint[hidden] { display: none; }

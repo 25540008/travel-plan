@@ -146,3 +146,14 @@ a.trend-item:hover { background: var(--mist); }
   .cta-inner h2 { font-size: var(--fs-h2); }
 }
 .itin-save.is-saved svg { fill: var(--coral); stroke: var(--coral); }
+
+/* H8-1: lớp phủ tối phía chữ để tiêu đề và dòng mô tả đủ tương phản trên nền trời sáng */
+.hero::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, rgba(16, 48, 46, .66) 0%, rgba(16, 48, 46, .42) 42%, rgba(16, 48, 46, 0) 72%);
+}
+.hero-inner { z-index: 1; }
+.hero-lead { text-shadow: 0 1px 8px rgba(16, 48, 46, .45); }
+@media (max-width: 767px) {
+  .hero::after { background: linear-gradient(180deg, rgba(16, 48, 46, .62) 0%, rgba(16, 48, 46, .38) 60%, rgba(16, 48, 46, .15) 100%); }
+}

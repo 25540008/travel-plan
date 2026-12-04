@@ -118,7 +118,7 @@ async function loadDestinations() {
             <td>
               <div class="admin-actions">
                 <button type="button" class="btn btn-secondary btn-sm" data-edit="${escapeHtml(d.slug)}">Sửa</button>
-                <button type="button" class="btn btn-danger btn-sm" data-delete="${d.id}">Xóa</button>
+                <button type="button" class="btn btn-secondary btn-sm btn-delete-outline" data-delete="${d.id}">Xóa</button>
               </div>
             </td>
           </tr>`,

@@ -191,7 +191,7 @@ function render() {
                 (e) => `<button type="button" class="budget-item" data-expense="${e.id}">
                   <span class="budget-ic" style="background:${CATS[e.cat][2]};color:${CATS[e.cat][1]}">${CAT_ICONS[e.cat] || ''}</span>
                   <span class="budget-item-name"><b>${escapeHtml(e.desc)}</b><small>${CATS[e.cat][0]}</small></span>
-                  <b>${vnd(e.amount)}</b></button>`,
+                  <b>${vnd(e.amount)}</b><span class="budget-item-go" aria-hidden="true">›</span></button>`,
               )
               .join('')
           );
@@ -270,7 +270,7 @@ async function saveBudget() {
 function openExpense(exp = null) {
   const [mn, mx] = dateRange();
   const t = today();
-  let cat = exp ? exp.cat : '';
+  let cat = exp ? exp.cat : 'FOOD'; // chọn sẵn loại hay dùng nhất (CW-4), vẫn đổi được
   const spentOther = state.spent - (exp ? exp.amount : 0);
 
   const backdrop = document.createElement('div');
@@ -320,7 +320,8 @@ function openExpense(exp = null) {
 
   desc.value = exp ? exp.desc : '';
   amount.value = exp ? fmt(exp.amount) : '';
-  date.value = exp ? exp.date : t < mn ? mn : t > mx ? mx : t;
+  // Mặc định: hôm nay nếu đang trong chuyến, ngày đi nếu chuyến chưa bắt đầu, ngày về nếu đã kết thúc (CW-5)
+  date.value = exp ? exp.date : t < start() ? start() : t > end() ? end() : t;
 
   const close = () => {
     backdrop.remove();

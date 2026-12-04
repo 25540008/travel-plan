@@ -61,13 +61,15 @@ function writeUrl() {
 function syncUi() {
   $('inputDestination').value = state.destination ? destName(state.destination) : '';
   $('inputDeparture').value = state.start;
-  $('inputDays').value = state.days;
   $('sortDropdown').value = state.sort;
   $('budgetRange').value = state.budgetMax;
   $('budgetMaxLabel').textContent = `${state.budgetMax / 1_000_000} triệu`.replace('.', ',');
   document.querySelectorAll('#tagsList input').forEach((cb) => (cb.checked = state.tags.includes(cb.value)));
   document.querySelectorAll('#daysOptions .days-pill').forEach((b) => b.classList.toggle('active', b.dataset.days === state.days));
   document.querySelectorAll('#destGrid .dest-card').forEach((c) => c.classList.toggle('active', c.dataset.slug === state.destination));
+  const n = state.tags.length + (state.days ? 1 : 0) + (state.budgetMax < BUDGET_MAX ? 1 : 0);
+  $('filterCount').textContent = n;
+  $('filterCount').hidden = !n;
 }
 
 /* ---------- Thẻ lịch trình (B2) ---------- */
@@ -156,6 +158,7 @@ async function load() {
     }
     grid.innerHTML = items.length ? items.map(cardHtml).join('') : emptyHtml();
     $('subSummary').textContent = summary(total);
+    $('btnFilterApply').textContent = `Xem ${total} kết quả`;
     renderPagination(pager, { page: state.page, total, size: SIZE, onChange: goToPage });
     markSaved(grid);
   } catch (err) {
@@ -218,7 +221,6 @@ $('topSearchForm').addEventListener('submit', (e) => {
   const hit = destinations.find((d) => normalizeText(d.name) === normalizeText(text));
   state.destination = text ? hit?.slug || slugify(text) : '';
   state.start = $('inputDeparture').value;
-  state.days = $('inputDays').value;
   applyFilters();
 });
 
@@ -260,6 +262,30 @@ $('btnResetFilter').addEventListener('click', () => {
   Object.assign(state, { destination: '', start: '', days: '', tags: [], budgetMax: BUDGET_MAX, sort: 'popular' });
   applyFilters();
 });
+
+/* Bộ lọc dạng ngăn kéo trên mobile (H7-1) */
+let filterOpener = null;
+function setFilterOpen(open) {
+  $('filterPanel').classList.toggle('is-open', open);
+  $('filterBackdrop').hidden = !open;
+  $('btnFilterToggle').setAttribute('aria-expanded', String(open));
+  document.body.style.overflow = open ? 'hidden' : '';
+  if (open) {
+    filterOpener = document.activeElement;
+    $('btnFilterClose').focus();
+  } else if (filterOpener) {
+    filterOpener.focus();
+    filterOpener = null;
+  }
+}
+$('btnFilterToggle').addEventListener('click', () => setFilterOpen(true));
+$('btnFilterClose').addEventListener('click', () => setFilterOpen(false));
+$('btnFilterApply').addEventListener('click', () => setFilterOpen(false));
+$('filterBackdrop').addEventListener('click', () => setFilterOpen(false));
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && $('filterPanel').classList.contains('is-open')) setFilterOpen(false);
+});
+matchMedia('(min-width: 769px)').addEventListener('change', (e) => e.matches && setFilterOpen(false));
 
 $('cardsGrid').addEventListener('click', (e) => {
   if (e.target.closest('[data-retry]')) load();
