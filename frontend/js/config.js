@@ -1,5 +1,5 @@
 // Cấu hình chung của frontend. Đổi API_PROD khi đã có địa chỉ backend trên Render.
-const API_PROD = 'https://travel-plan-api.onrender.com/api';
+const API_PROD = 'https://travel-plan-tror.onrender.com/api';
 const isLocal = ['localhost', '127.0.0.1', ''].includes(location.hostname);
 
 export const API_BASE = window.TRAVELPLAN_API_BASE || (isLocal ? 'http://localhost:3000/api' : API_PROD);
