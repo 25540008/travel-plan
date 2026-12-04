@@ -83,3 +83,24 @@
   .cal-months { grid-template-columns: 1fr; }
   .cal-month + .cal-month { display: none; }
 }
+
+
+.tag-chips { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+.tag-chip {
+  height: 36px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--white);
+  color: var(--ink);
+  font: 600 var(--fs-meta) var(--font-body);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.tag-chip:hover { border-color: var(--ink); }
+.tag-chip[aria-pressed='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--white);
+}
+.tag-chip:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
