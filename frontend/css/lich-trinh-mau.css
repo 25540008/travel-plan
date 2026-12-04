@@ -361,36 +361,6 @@
   margin-top: var(--space-2, 8px);
 }
 
-.map-box {
-  border: 1px solid var(--border, #dce3df);
-  border-radius: var(--radius-control, 12px);
-  overflow: hidden;
-}
-
-.map-preview {
-  position: relative;
-  height: 130px;
-  background: var(--mist, #e3eee8);
-}
-
-.map-pin {
-  position: absolute;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--coral, #d9512c);
-  border: 2px solid var(--white, #ffffff);
-}
-
-.map-link {
-  display: block;
-  padding: 10px;
-  text-align: center;
-  font: 700 var(--fs-meta, 14px) var(--font-body, 'Be Vietnam Pro', sans-serif);
-  color: var(--ink, #10302e);
-  text-decoration: none;
-}
-
 /* Danh sách kết quả */
 .results-area {
   display: flex;
