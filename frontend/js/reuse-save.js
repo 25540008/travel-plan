@@ -14,6 +14,7 @@ import { MSG } from './messages.js';
 import { isLoggedIn, redirectToLogin, takePendingAction } from './auth.js';
 import { toast, setFlash } from './ui.js';
 import { escapeHtml } from './trip-utils.js';
+import { enhanceDateInput } from './date-input.js';
 
 const DAY_MS = 86_400_000;
 const VN_OFFSET_MS = 7 * 3_600_000;
@@ -60,13 +61,15 @@ function reusePopup({ id, title, days }) {
     </form>`;
   document.body.append(backdrop);
 
-  const start = backdrop.querySelector('#reuse-start');
+  const start = enhanceDateInput(backdrop.querySelector('#reuse-start')); // hiển thị dd/mm/yyyy
   const end = backdrop.querySelector('#reuse-end');
   const error = backdrop.querySelector('#reuse-error');
   const ok = backdrop.querySelector('[data-act="ok"]');
   const previousFocus = document.activeElement;
   start.min = todayIso();
-  start.value = nextSaturdayIso();
+  // Ngày khởi hành đã chọn ở Trang chủ / Screen 2 (?start=) được điền sẵn, không có thì Thứ Bảy gần nhất (CW-2)
+  const wanted = document.querySelector('#inputDeparture, #q-start')?.value || new URLSearchParams(location.search).get('start');
+  start.value = /^\d{4}-\d{2}-\d{2}$/.test(wanted || '') && wanted >= start.min ? wanted : nextSaturdayIso();
   const syncEnd = () => (end.value = start.value ? label(addDays(start.value, n - 1)) : '');
   syncEnd();
 

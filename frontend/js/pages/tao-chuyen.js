@@ -14,6 +14,23 @@ import {
   toast, confirmDialog, validateInput, showFieldError, clearFieldError, applyServerErrors, setFlash,
 } from '../ui.js';
 
+const TAG_LABELS = {
+  BEACH: 'Biển',
+  MOUNTAIN: 'Núi, đồi',
+  OLD_TOWN: 'Phố cổ',
+  FOOD: 'Ẩm thực',
+  COFFEE: 'Cà phê',
+  TREKKING: 'Trekking',
+  FRIENDS: 'Nhóm bạn',
+  BUDGET: 'Tiết kiệm',
+};
+
+const AUTO_TAG_HINTS = {
+  MOUNTAIN: ['da lat', 'ha giang', 'moc chau', 'tam dao', 'bao loc', 'kon tum', 'pleiku', 'buon ma thuot'],
+  BEACH: ['phu quoc', 'vung tau', 'quy nhon', 'con dao', 'ha long', 'nha trang', 'mui ne', 'phan thiet', 'cat ba', 'da nang', 'phu yen', 'ly son'],
+  OLD_TOWN: ['hoi an', 'hue', 'ha noi'],
+};
+
 const params = new URLSearchParams(location.search);
 const editId = Number(params.get('id') || params.get('edit')) || null;
 
@@ -30,6 +47,7 @@ const state = {
   suggestedDays: null, // số ngày gợi ý khi mở từ Screen 4
   coverImage: null,
   coverColor: null,
+  tags: [],
   saving: false,
 };
 
@@ -54,6 +72,7 @@ function values() {
     endDate: state.end,
     budget: parseMoney(form.budget.value),
     isPublic: form.isPublic.checked,
+    tags: [...state.tags],
   };
 }
 
@@ -244,7 +263,23 @@ placeList.addEventListener('mousedown', (e) => {
   choosePlace(placeResults[Number(li.dataset.i)]);
 });
 
-placeInput.addEventListener('blur', () => setTimeout(closePlaces, 150));
+placeInput.addEventListener('blur', () => setTimeout(() => {
+  closePlaces();
+  syncPlaceHint(true);
+}, 150));
+
+/** CW-3: nhắc chọn gợi ý; gõ tay mà rời ô thì cảnh báo sẽ không có bản đồ và thời tiết. */
+function syncPlaceHint(left = false) {
+  const hint = $('place-hint');
+  const pinned = state.place?.latitude != null;
+  const typed = placeInput.value.trim().length > 0;
+  hint.hidden = pinned;
+  const warn = !pinned && typed && left;
+  hint.classList.toggle('is-warn', warn);
+  hint.textContent = warn
+    ? 'Chưa chọn từ gợi ý: chuyến vẫn lưu được nhưng sẽ không có bản đồ và dự báo thời tiết.'
+    : 'Chọn một gợi ý trong danh sách để chuyến có bản đồ và dự báo thời tiết.';
+}
 
 function choosePlace(r) {
   if (!r) return;
@@ -257,6 +292,7 @@ function choosePlace(r) {
 
 function setPlace(place) {
   state.place = place;
+  syncPlaceHint();
   const box = $('place-pin');
   if (!place || place.latitude == null || place.longitude == null) {
     box.hidden = true;
@@ -271,6 +307,21 @@ function setPlace(place) {
     if (view && state.place === place) view.showMarker([lat, lng], 11);
   });
 }
+
+/*-------------------Thẻ-----------------*/
+function syncTagChips() {
+  document.querySelectorAll('#tag-chips [data-tag]').forEach((btn) => {
+    btn.setAttribute('aria-pressed', String(state.tags.includes(btn.dataset.tag)));
+  });
+}
+
+$('tag-chips')?.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-tag]');
+  if (!btn) return;
+  const code = btn.dataset.tag;
+  state.tags = state.tags.includes(code) ? state.tags.filter((x) => x !== code) : [...state.tags, code];
+  syncTagChips();
+});
 
 /* ---------- Ngân sách ---------- */
 
@@ -424,6 +475,7 @@ function fill(trip) {
   form.destination.value = trip.destination || '';
   form.budget.value = formatMoneyInput(Number(trip.budget));
   form.isPublic.checked = Boolean(trip.isPublic);
+  state.tags = Array.isArray(trip.tags) ? [...trip.tags] : [];
   state.start = trip.startDate ? String(trip.startDate).slice(0, 10) : null;
   state.end = trip.endDate ? String(trip.endDate).slice(0, 10) : null;
   state.coverImage = trip.coverImage || null;
@@ -477,6 +529,7 @@ async function init() {
   renderCounter();
   renderCalendar();
   syncBudgetChips();
+  syncTagChips();
   renderPreview();
   markClean();
 }

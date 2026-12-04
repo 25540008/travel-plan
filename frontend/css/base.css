@@ -23,7 +23,7 @@ h3 { font-size: var(--fs-h3); font-weight: 600; }
 .eyebrow { font-size: var(--fs-small); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--coral); }
 
 .container { width: 100%; max-width: calc(var(--content-width) + 2 * var(--space-6)); margin: 0 auto; padding: 0 var(--space-6); }
-.section { padding: var(--space-12) 0; }
+.section { padding-block: var(--space-12); } /* chỉ dọc: giữ lề ngang của .container khi dùng chung */
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* Nút */
@@ -102,6 +102,9 @@ textarea.input { height: auto; min-height: 96px; padding: var(--space-3) var(--s
 .site-footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); font-size: var(--fs-meta); }
 .site-footer a { text-decoration: none; }
 .site-footer a:hover { color: var(--white); }
+.site-footer .footer-link { all: unset; cursor: pointer; color: inherit; }
+.site-footer .footer-link:hover { color: var(--white); }
+.site-footer .footer-link:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
 .site-footer .brand { color: var(--white); }
 .footer-bottom { border-top: 1px solid rgba(255, 255, 255, .12); margin-top: var(--space-8); padding-top: var(--space-4); font-size: var(--fs-small); }
 
@@ -139,3 +142,39 @@ textarea.input { height: auto; min-height: 96px; padding: var(--space-3) var(--s
 .reuse-modal h2 { margin: 0 0 var(--space-2); font-size: var(--fs-h3); }
 .reuse-modal .reuse-name { margin: 0 0 var(--space-4); color: var(--muted); }
 .reuse-modal .input[readonly] { background: var(--paper); }
+
+/* Phân trang dùng chung (js/pagination.js) */
+.pagination { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--space-2); margin-top: var(--space-6); }
+.pagination[hidden] { display: none; }
+.page-btn {
+  min-width: 40px; height: 40px; padding: 0 var(--space-3);
+  border: 1px solid var(--border); border-radius: var(--radius-control);
+  background: var(--white); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer;
+}
+.page-btn:hover:not(:disabled):not(.is-current) { border-color: var(--ink); }
+.page-btn.is-current { background: var(--ink); border-color: var(--ink); color: var(--white); cursor: default; }
+.page-btn:disabled { opacity: .4; cursor: not-allowed; }
+.page-btn:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+.page-gap { min-width: 24px; text-align: center; color: var(--muted); }
+@media (max-width: 480px) {
+  .page-btn { min-width: 36px; height: 36px; padding: 0 var(--space-2); }
+}
+
+/* Ô ngày dd/mm/yyyy (js/date-input.js) */
+.dmy-field { position: relative; display: block; width: 100%; }
+.dmy-field .dmy-text { width: 100%; padding-right: 40px; }
+.dmy-btn {
+  position: absolute; top: 50%; right: 6px; transform: translateY(-50%);
+  width: 32px; height: 32px; display: grid; place-items: center;
+  border: 0; border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer;
+}
+.dmy-btn:hover { color: var(--ink); background: var(--mist); }
+.dmy-btn:focus-visible { outline: 3px solid var(--sun); outline-offset: 1px; }
+.dmy-field .dmy-native {
+  position: absolute; right: 6px; bottom: 0; width: 32px; height: 1px;
+  padding: 0; border: 0; opacity: 0; pointer-events: none;
+}
+
+/* H5-1: nút Xóa trong bảng là nút viền đỏ, đỏ đặc chỉ dùng trong hộp xác nhận */
+.btn-delete-outline { color: var(--danger); border-color: currentColor; }
+.btn-delete-outline:hover { background: var(--danger); color: var(--white); }

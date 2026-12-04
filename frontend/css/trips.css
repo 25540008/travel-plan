@@ -37,10 +37,6 @@
 .progress-near span { background: #c8901a; }
 .progress-over span { background: #b9411f; }
 
-.trip-card-new { align-items: center; justify-content: center; gap: var(--space-3); border: 2px dashed var(--border); background: transparent; font: 600 var(--fs-body) var(--font-heading); }
-.trip-card-new:hover { background: var(--white); }
-.trip-card-new .plus { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: #fbe1d8; color: var(--coral); font-size: 28px; font-weight: 400; }
-
 .trip-card.skeleton { background: linear-gradient(90deg, var(--white) 25%, var(--mist) 50%, var(--white) 75%); background-size: 200% 100%; animation: shimmer 1.2s infinite; }
 @keyframes shimmer { to { background-position: -200% 0; } }
 
@@ -55,5 +51,4 @@
   .my-trips-head { flex-direction: column; align-items: stretch; }
   .search-box { width: 100%; }
   .trip-grid { grid-template-columns: 1fr; }
-  .trip-card-new { min-height: 140px; }
 }

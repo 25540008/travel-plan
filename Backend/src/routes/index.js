@@ -7,6 +7,7 @@ import tripCoverRoutes from './tripCover.routes.js';
 import exampleRoutes from './example.routes.js';
 import devRoutes from './dev.routes.js';
 import weatherRoutes from './weather.routes.js';
+import routeRoutes from './route.routes.js';
 import itineraryRoutes from './itinerary.routes.js';
 import publicItineraryRoutes from './publicItineraries.routes.js';
 import destinationCatalogRoutes from './destinationCatalog.routes.js';
@@ -25,6 +26,7 @@ router.use('/trips', tripRoutes);
 // Gắn router của từng module tại đây, giữ đúng đường dẫn trong SRS mục 8.4, ví dụ:
 // router.use('/trips', tripRoutes);
 router.use('/public/weather', weatherRoutes);
+router.use('/public/route', routeRoutes); // quãng đường bộ Screen 7 (OSRM)
 router.use('/', itineraryRoutes);
 router.use('/public/itineraries', publicItineraryRoutes);
 router.use('/public/destinations', destinationCatalogRoutes);

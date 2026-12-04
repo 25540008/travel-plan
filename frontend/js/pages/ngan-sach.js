@@ -7,6 +7,7 @@ import { get, post, put, del } from '../api.js';
 import { MSG, msg } from '../messages.js';
 import { toast, confirmDialog } from '../ui.js';
 import { todayVN, isoDate, budgetStatus, escapeHtml } from '../trip-utils.js';
+import { enhanceDateInput } from '../date-input.js';
 
 // Loại khoản chi: mã API → [tên, màu đậm, màu nền, chữ viết tắt trên icon]
 const CATS = {
@@ -17,6 +18,15 @@ const CATS = {
   SHOPPING: ['Mua sắm', '#d49a1c', '#f8ecd0', 'MS'],
   OTHER: ['Khác', '#9aa9a5', '#e8eceb', 'KH'],
 };
+const CAT_ICONS = {
+  ACCOMMODATION: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>',
+  TRANSPORT: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16v2a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-1h8v1a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-2l1-5-2-5H5L3 11z"/><circle cx="7.5" cy="14" r="1"/><circle cx="16.5" cy="14" r="1"/></svg>',
+  FOOD: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v7a3 3 0 0 0 6 0V3M9 3v18M17 3c0 3-2 4-2 8v10"/></svg>',
+  SIGHTSEEING: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+  SHOPPING: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>',
+  OTHER: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></svg>',
+};
+
 const POPUP_CAT_ORDER = ['FOOD', 'TRANSPORT', 'ACCOMMODATION', 'SIGHTSEEING', 'SHOPPING', 'OTHER'];
 const WD = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
 const MAX_DIGITS = 13; // cột Decimal(15, 2)
@@ -179,9 +189,9 @@ function render() {
             g
               .map(
                 (e) => `<button type="button" class="budget-item" data-expense="${e.id}">
-                  <span class="budget-ic" style="background:${CATS[e.cat][2]};color:${CATS[e.cat][1]}">${CATS[e.cat][3]}</span>
+                  <span class="budget-ic" style="background:${CATS[e.cat][2]};color:${CATS[e.cat][1]}">${CAT_ICONS[e.cat] || ''}</span>
                   <span class="budget-item-name"><b>${escapeHtml(e.desc)}</b><small>${CATS[e.cat][0]}</small></span>
-                  <b>${vnd(e.amount)}</b></button>`,
+                  <b>${vnd(e.amount)}</b><span class="budget-item-go" aria-hidden="true">›</span></button>`,
               )
               .join('')
           );
@@ -260,7 +270,7 @@ async function saveBudget() {
 function openExpense(exp = null) {
   const [mn, mx] = dateRange();
   const t = today();
-  let cat = exp ? exp.cat : '';
+  let cat = exp ? exp.cat : 'FOOD'; // chọn sẵn loại hay dùng nhất (CW-4), vẫn đổi được
   const spentOther = state.spent - (exp ? exp.amount : 0);
 
   const backdrop = document.createElement('div');
@@ -303,14 +313,15 @@ function openExpense(exp = null) {
   const q = (id) => backdrop.querySelector(`#${id}`);
   const desc = q('exp-desc');
   const amount = q('exp-amount');
-  const date = q('exp-date');
+  const date = enhanceDateInput(q('exp-date')); // hiển thị dd/mm/yyyy
   const warn = q('exp-warn');
   const saveBtn = backdrop.querySelector('[data-act="save"]');
   const previousFocus = document.activeElement;
 
   desc.value = exp ? exp.desc : '';
   amount.value = exp ? fmt(exp.amount) : '';
-  date.value = exp ? exp.date : t < mn ? mn : t > mx ? mx : t;
+  // Mặc định: hôm nay nếu đang trong chuyến, ngày đi nếu chuyến chưa bắt đầu, ngày về nếu đã kết thúc (CW-5)
+  date.value = exp ? exp.date : t < start() ? start() : t > end() ? end() : t;
 
   const close = () => {
     backdrop.remove();

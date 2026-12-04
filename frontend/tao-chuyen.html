@@ -25,10 +25,6 @@
     <form id="trip-form" novalidate>
       <div class="trip-form-head">
         <h1 id="form-title">Tạo chuyến đi mới</h1>
-        <div class="trip-form-actions">
-          <button type="button" class="btn btn-secondary" id="cancel-btn">Hủy</button>
-          <button type="submit" class="btn btn-primary">Lưu chuyến đi</button>
-        </div>
       </div>
 
       <div class="trip-form-grid">
@@ -46,12 +42,29 @@
           </section>
 
           <section class="card form-section">
+            <div class="section-head">
+              <h2>Kiểu chuyến đi</h2>
+            </div>
+              <div class="tag-chips" id="tag-chips" role="group" aria-label="Kiểu chuyến đi">
+                <button type="button" class="tag-chip" data-tag="BEACH" aria-pressed="false">Biển</button>
+                <button type="button" class="tag-chip" data-tag="MOUNTAIN" aria-pressed="false">Núi, đồi</button>
+                <button type="button" class="tag-chip" data-tag="OLD_TOWN" aria-pressed="false">Phố cổ</button>
+                <button type="button" class="tag-chip" data-tag="FOOD" aria-pressed="false">Ẩm thực</button>
+                <button type="button" class="tag-chip" data-tag="COFFEE" aria-pressed="false">Cà phê</button>
+                <button type="button" class="tag-chip" data-tag="TREKKING" aria-pressed="false">Trekking</button>
+                <button type="button" class="tag-chip" data-tag="FRIENDS" aria-pressed="false">Nhóm bạn</button>
+                <button type="button" class="tag-chip" data-tag="BUDGET" aria-pressed="false">Tiết kiệm</button>
+            </div>
+          </section>
+
+          <section class="card form-section">
             <h2>Điểm đến</h2>
             <div class="field place-field">
               <label for="destination" class="visually-hidden">Điểm đến</label>
               <input class="input" id="destination" name="destination" required data-maxlength="150" autocomplete="off"
                 placeholder="Tìm tỉnh, thành phố hoặc vùng (từ 2 ký tự)" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="place-list">
               <ul class="place-list" id="place-list" role="listbox" hidden></ul>
+              <p class="place-hint" id="place-hint" aria-live="polite">Chọn một gợi ý trong danh sách để chuyến có bản đồ và dự báo thời tiết.</p>
             </div>
             <div class="place-pin" id="place-pin" hidden>
               <div id="place-map" class="place-map" role="img" aria-label="Bản đồ điểm đến"></div>
@@ -108,6 +121,11 @@
           <p class="eyebrow">Xem trước</p>
           <div id="preview"></div>
           <p class="meta">Ảnh bìa đặt sau, ở trang chi tiết chuyến.</p>
+          <!-- Nút lưu đi cùng khung xem trước (dính khi cuộn); màn hình nhỏ thành thanh cố định ở đáy -->
+          <div class="trip-form-actions">
+            <button type="submit" class="btn btn-primary">Lưu chuyến đi</button>
+            <button type="button" class="btn btn-secondary" id="cancel-btn">Hủy</button>
+          </div>
         </aside>
       </div>
     </form>

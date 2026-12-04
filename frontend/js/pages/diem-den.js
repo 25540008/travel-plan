@@ -7,8 +7,9 @@ import { pageUrl } from '../config.js';
 import { coverHtml } from '../cover.js';
 import { escapeHtml } from '../trip-utils.js';
 import { formatMoneyShort } from '../format.js';
+import { renderPagination, scrollToList } from '../pagination.js';
 
-const PAGE_SIZE = 12;
+const PAGE_SIZE = 12; // lưới 4 cột: 12 thẻ mỗi trang, quá 12 điểm đến mới hiện phân trang
 const REGIONS = [
   ['', 'Tất cả', 'ALL'],
   ['NORTH', 'Miền Bắc'],
@@ -26,7 +27,7 @@ const $ = (id) => document.getElementById(id);
 const grid = $('grid');
 const qInput = $('q');
 const sortSel = $('sort');
-const moreBtn = $('more');
+const pager = $('pagination');
 
 const params = new URLSearchParams(location.search);
 const upper = (v) => (v || '').trim().toUpperCase();
@@ -35,7 +36,7 @@ const state = {
   region: REGIONS.some(([k]) => k && k === upper(params.get('region'))) ? upper(params.get('region')) : '',
   type: TYPES.some(([k]) => k === upper(params.get('type'))) ? upper(params.get('type')) : '',
   sort: params.get('sort') === 'name' ? 'name' : 'itineraries',
-  page: 1,
+  page: Math.max(1, Math.floor(Number(params.get('page'))) || 1),
 };
 let regionCounts = {};
 let requestId = 0;
@@ -50,6 +51,7 @@ function syncUrl() {
   if (state.region) p.set('region', state.region);
   if (state.type) p.set('type', state.type);
   if (state.sort !== 'itineraries') p.set('sort', state.sort);
+  if (state.page > 1) p.set('page', String(state.page));
   history.replaceState(null, '', `${location.pathname}${p.toString() ? `?${p}` : ''}`);
 }
 
@@ -108,14 +110,12 @@ function renderSeason(seasonal) {
     .join('');
 }
 
-async function load({ append = false } = {}) {
+/** Tải trang state.page. Đổi bộ lọc/tìm kiếm/sắp xếp → load() về trang 1; bấm số trang → load({ keepPage: true }). */
+async function load({ keepPage = false } = {}) {
   const id = ++requestId;
-  if (!append) {
-    state.page = 1;
-    grid.innerHTML = Array.from({ length: 4 }, () => '<div class="dl-skeleton"></div>').join('');
-  }
+  if (!keepPage) state.page = 1;
+  grid.innerHTML = Array.from({ length: 4 }, () => '<div class="dl-skeleton"></div>').join('');
   grid.setAttribute('aria-busy', 'true');
-  moreBtn.disabled = true;
   syncUrl();
 
   const p = new URLSearchParams({ page: state.page, size: PAGE_SIZE, sort: state.sort });
@@ -128,22 +128,32 @@ async function load({ append = false } = {}) {
     if (id !== requestId) return; // đã có yêu cầu mới hơn
     regionCounts = res.regionCounts || {};
     renderChips();
-    if (!append) renderSeason(res.seasonal);
-    const html = (res.items || []).map(cardHtml).join('');
-    if (append) grid.insertAdjacentHTML('beforeend', html);
-    else grid.innerHTML = html;
+    renderSeason(res.seasonal);
+    if (!(res.items || []).length && res.total > 0 && state.page > 1) {
+      // trang trên URL vượt quá số trang → về trang cuối
+      state.page = Math.ceil(res.total / PAGE_SIZE);
+      return load({ keepPage: true });
+    }
+    grid.innerHTML = (res.items || []).map(cardHtml).join('');
     $('empty').hidden = res.total > 0;
     $('result-meta').textContent = res.total ? `${res.total} điểm đến` : '';
-    moreBtn.hidden = !res.hasMore; // BR 27: hết dữ liệu thì ẩn nút
+    renderPagination(pager, {
+      page: state.page,
+      total: res.total,
+      size: PAGE_SIZE,
+      onChange: (page) => {
+        state.page = page;
+        scrollToList($('result-meta'));
+        load({ keepPage: true });
+      },
+    });
   } catch {
     if (id !== requestId) return;
-    if (!append) grid.innerHTML = '';
+    grid.innerHTML = '';
+    pager.hidden = true;
     $('result-meta').textContent = 'Chưa tải được danh sách điểm đến. Bạn thử tải lại trang nhé.';
   } finally {
-    if (id === requestId) {
-      grid.setAttribute('aria-busy', 'false');
-      moreBtn.disabled = false;
-    }
+    if (id === requestId) grid.setAttribute('aria-busy', 'false');
   }
 }
 
@@ -181,11 +191,6 @@ sortSel.addEventListener('change', () => {
   load();
 });
 
-moreBtn.addEventListener('click', () => {
-  state.page += 1;
-  load({ append: true });
-});
-
 $('clear').addEventListener('click', () => {
   Object.assign(state, { q: '', region: '', type: '' });
   qInput.value = '';
@@ -193,4 +198,4 @@ $('clear').addEventListener('click', () => {
 });
 
 renderChips();
-load();
+load({ keepPage: true }); // giữ ?page= khi mở link hoặc tải lại trang
