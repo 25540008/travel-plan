@@ -52,11 +52,40 @@
 .strength-list li.ok { color: var(--success); }
 .strength-list li.ok::before { content: '✓ '; }
 
+
 @media (max-width: 768px) {
-  .auth-layout { grid-template-columns: 1fr; }
-  .auth-visual { display: none; }
-  .auth-main { padding: var(--space-6) var(--space-4); }
+  .auth-layout {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+
+  .auth-visual {
+    display: flex;
+    padding: 16px;
+    background: var(--white);
+    color: var(--ink);
+  }
+
+  .auth-visual .brand {
+    color: var(--ink);
+    align-self: flex-start;
+  }
+
+  .auth-visual .brand-mark {
+    background: var(--ink);
+    color: var(--white);
+  }
+
+  .auth-visual-body,
+  .auth-credit {
+    display: none;
+  }
+
+  .auth-main {
+    padding: var(--space-6) var(--space-4);
+  }
 }
+
 
 /* Screen 12 Quên mật khẩu, Screen 13 Đặt mật khẩu mới (UC 4, UC 5 · TP-16, TP-17) */
 .auth-back { display: inline-block; margin-bottom: var(--space-4); font-size: var(--fs-meta); color: var(--muted); font-weight: 600; }
