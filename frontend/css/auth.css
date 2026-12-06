@@ -10,8 +10,10 @@
   background: linear-gradient(180deg, var(--pine) 0%, var(--ink) 100%);
   overflow: hidden;
 }
+.auth-visual > :not(.hero-photo):not(.hero-shade) { position: relative; z-index: 1; }
 .auth-visual .brand { color: var(--white); }
-.auth-visual .brand-mark { background: var(--white); color: var(--ink); }
+/* Logo giống header: nền ink, ngôi sao vàng; viền mảnh để nổi trên nền tối */
+.auth-visual .brand-mark { background: var(--ink); color: var(--sun); box-shadow: 0 0 0 1px rgba(255, 255, 255, .35); }
 .auth-visual-body { margin: auto 0; max-width: 480px; }
 .auth-visual h1 { font-size: 48px; line-height: 1.1; margin-bottom: var(--space-4); }
 .auth-visual p { opacity: .9; margin: 0 0 var(--space-6); }
@@ -52,11 +54,43 @@
 .strength-list li.ok { color: var(--success); }
 .strength-list li.ok::before { content: '✓ '; }
 
+
 @media (max-width: 768px) {
-  .auth-layout { grid-template-columns: 1fr; }
-  .auth-visual { display: none; }
-  .auth-main { padding: var(--space-6) var(--space-4); }
+  .auth-layout {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+
+  .auth-visual {
+    display: flex;
+    padding: 16px;
+    background: var(--white);
+    color: var(--ink);
+  }
+
+  .auth-visual .brand {
+    color: var(--ink);
+    align-self: flex-start;
+  }
+
+  .auth-visual .brand-mark {
+    background: var(--ink);
+    color: var(--sun);
+    box-shadow: none;
+  }
+
+  .auth-visual-body,
+  .auth-credit,
+  .auth-visual .hero-photo,
+  .auth-visual .hero-shade {
+    display: none;
+  }
+
+  .auth-main {
+    padding: var(--space-6) var(--space-4);
+  }
 }
+
 
 /* Screen 12 Quên mật khẩu, Screen 13 Đặt mật khẩu mới (UC 4, UC 5 · TP-16, TP-17) */
 .auth-back { display: inline-block; margin-bottom: var(--space-4); font-size: var(--fs-meta); color: var(--muted); font-weight: 600; }

@@ -103,7 +103,7 @@ function openCover({ trip }) {
       <div data-pane="link" hidden>
         <div class="field">
           <label for="cover-url">Link ảnh</label>
-          <input class="input" id="cover-url" type="url" placeholder="https://..." value="${escapeHtml(link)}">
+          <input class="input" id="cover-url" type="url" value="${escapeHtml(link)}">
         </div>
       </div>
       <div data-pane="color" hidden>
@@ -326,7 +326,7 @@ async function openItem({ trip, item = null, date, prefill = null }) {
           : `<p class="meta item-day">${escapeHtml(dayLabel)}</p><input type="hidden" name="activityDate" value="${dayIso}">`}
         <div class="field">
           <label for="item-name">Tên hoạt động</label>
-          <input class="input" id="item-name" name="activity" required data-maxlength="200" placeholder="Ví dụ: Cà phê ngắm đồi">
+          <input class="input" id="item-name" name="activity" required data-maxlength="200">
         </div>
         <div class="field">
           <span class="field-label">Giờ</span>
@@ -346,7 +346,7 @@ async function openItem({ trip, item = null, date, prefill = null }) {
         </div>
         <div class="field place-field">
           <label for="item-place">Địa điểm</label>
-          <input class="input" id="item-place" name="location" data-maxlength="200" autocomplete="off" placeholder="Tìm địa điểm (từ 2 ký tự)">
+          <input class="input" id="item-place" name="location" data-maxlength="200" autocomplete="off">
           <ul class="place-list" hidden role="listbox"></ul>
         </div>
         ${prefill
@@ -354,7 +354,7 @@ async function openItem({ trip, item = null, date, prefill = null }) {
           : ''}
         <div class="field">
           <label for="item-note">Ghi chú</label>
-          <textarea class="input" id="item-note" name="note" data-maxlength="1000" rows="2" placeholder="Đặt bàn trước, mang áo khoác..."></textarea>
+          <textarea class="input" id="item-note" name="note" data-maxlength="1000" rows="2"></textarea>
         </div>
         <div class="modal-actions">
           <button type="button" class="btn btn-secondary" data-close>Hủy</button>

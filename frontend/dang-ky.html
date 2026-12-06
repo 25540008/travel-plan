@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tạo tài khoản · Travelplan</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/auth.css">
@@ -12,6 +13,7 @@
 <body data-page="register">
   <div class="auth-layout">
     <aside class="auth-visual">
+      <img class="hero-photo" src="img/hero/auth.jpg" alt="" fetchpriority="high" onerror="this.parentElement.classList.add('no-photo');this.remove()"><div class="hero-shade" aria-hidden="true"></div>
       <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">✦</span>travelplan</a>
       <div class="auth-visual-body">
         <h1>Lên kèo chuyến đầu<br>tiên trong 3 bước.</h1>
@@ -30,18 +32,18 @@
 
         <div class="field">
           <label for="fullName">Họ và tên</label>
-          <input class="input" type="text" id="fullName" name="fullName" required data-maxlength="100" autocomplete="name" placeholder="Đỗ Dương">
+          <input class="input" type="text" id="fullName" name="fullName" required data-maxlength="100" autocomplete="name">
         </div>
 
         <div class="field">
           <label for="email">Email</label>
-          <input class="input" type="email" id="email" name="email" required data-maxlength="150" autocomplete="email" placeholder="duong@gmail.com">
+          <input class="input" type="email" id="email" name="email" required data-maxlength="150" autocomplete="email">
         </div>
 
         <div class="field">
           <label for="password">Mật khẩu</label>
           <div class="password-wrap">
-            <input class="input" type="password" id="password" name="password" autocomplete="new-password" placeholder="••••••••">
+            <input class="input" type="password" id="password" name="password" autocomplete="new-password">
             <button type="button" class="password-toggle" aria-label="Hiện mật khẩu" aria-pressed="false">👁</button>
           </div>
           <div class="caps-warning" hidden>⚠ Caps Lock đang bật</div>
@@ -57,7 +59,7 @@
         <div class="field">
           <label for="confirmPassword">Nhập lại mật khẩu</label>
           <div class="password-wrap">
-            <input class="input" type="password" id="confirmPassword" name="confirmPassword" autocomplete="new-password" placeholder="••••••••">
+            <input class="input" type="password" id="confirmPassword" name="confirmPassword" autocomplete="new-password">
             <button type="button" class="password-toggle" aria-label="Hiện mật khẩu" aria-pressed="false">👁</button>
           </div>
         </div>
