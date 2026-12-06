@@ -1,7 +1,8 @@
 import nodemailer from 'nodemailer';
 import { env } from '../config/env.js';
 
-// Gửi email qua SMTP (SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS). Dùng Gmail App Password hoặc Brevo đều được.
+// Gửi email qua SMTP (SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS), ví dụ Gmail App Password.
+// Có BREVO_API_KEY thì gửi qua API HTTPS của Brevo thay cho SMTP (bắt buộc trên Render Free).
 // Hàm gửi trả Promise; nơi gọi KHÔNG await trong route và phải .catch để ghi log (SRS 7 · Máy chủ SMTP).
 
 let transporter;
@@ -64,9 +65,24 @@ export function buildPasswordResetEmail({ fullName, link }) {
   return { subject, text, html };
 }
 
-/** Gửi ET 1 tới người dùng. Ném lỗi khi SMTP lỗi; nơi gọi bắt bằng .catch. */
+/**
+ * Gửi qua API HTTPS của Brevo (cổng 443). Dùng trên Render Free vì Render chặn cổng SMTP 25/465/587.
+ * MAIL_FROM phải là email người gửi đã xác minh trong Brevo (Senders).
+ */
+async function sendViaBrevo({ from, to, subject, text, html }) {
+  const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+    method: 'POST',
+    headers: { 'api-key': process.env.BREVO_API_KEY, 'content-type': 'application/json', accept: 'application/json' },
+    body: JSON.stringify({ sender: { name: 'Travelplan', email: from }, to: [{ email: to }], subject, textContent: text, htmlContent: html }),
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!res.ok) throw new Error(`Brevo ${res.status}: ${(await res.text()).slice(0, 200)}`);
+}
+
+/** Gửi ET 1 tới người dùng: có BREVO_API_KEY thì qua Brevo, không thì qua SMTP. Ném lỗi khi gửi lỗi; nơi gọi bắt bằng .catch. */
 export async function sendPasswordResetMail({ to, fullName, link }) {
   const { subject, text, html } = buildPasswordResetEmail({ fullName, link });
   const from = process.env.MAIL_FROM || process.env.SMTP_USER || 'no-reply@travelplan.vn';
+  if (process.env.BREVO_API_KEY) return sendViaBrevo({ from, to, subject, text, html });
   await getTransporter().sendMail({ from: `Travelplan <${from}>`, to, subject, text, html });
 }

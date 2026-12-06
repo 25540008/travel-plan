@@ -280,12 +280,12 @@ function openExpense(exp = null) {
       <h2 id="exp-title">${exp ? 'Sửa khoản chi' : 'Thêm khoản chi'}</h2>
       <div class="field">
         <label for="exp-desc">Mô tả <i>*</i><span class="expense-count" id="exp-count">0/200</span></label>
-        <input class="input" id="exp-desc" maxlength="200" autocomplete="off" placeholder="VD: Lẩu gà lá é">
+        <input class="input" id="exp-desc" maxlength="200" autocomplete="off">
         <p class="field-error" id="exp-e-desc"></p>
       </div>
       <div class="field">
         <label for="exp-amount">Số tiền <i>*</i></label>
-        <div class="expense-amount"><input class="input" id="exp-amount" inputmode="numeric" autocomplete="off" placeholder="0"><span>VND</span></div>
+        <div class="expense-amount"><input class="input" id="exp-amount" inputmode="numeric" autocomplete="off"><span>VND</span></div>
         <p class="field-error" id="exp-e-amount"></p>
       </div>
       <div class="field">

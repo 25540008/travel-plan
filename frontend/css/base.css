@@ -106,6 +106,7 @@ textarea.input { height: auto; min-height: 96px; padding: var(--space-3) var(--s
 .site-footer .footer-link:hover { color: var(--white); }
 .site-footer .footer-link:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
 .site-footer .brand { color: var(--white); }
+.site-footer .brand-mark { box-shadow: 0 0 0 1px rgba(255, 255, 255, .35); }
 .footer-bottom { border-top: 1px solid rgba(255, 255, 255, .12); margin-top: var(--space-8); padding-top: var(--space-4); font-size: var(--fs-small); }
 
 /* Toast (xanh / vàng / đỏ) */
@@ -126,17 +127,97 @@ textarea.input { height: auto; min-height: 96px; padding: var(--space-3) var(--s
 @media (max-width: 1023px) {
   .site-footer .footer-grid { grid-template-columns: 1fr 1fr; }
 }
-@media (max-width: 767px) {
-  :root { --fs-display: 40px; --fs-h1: 32px; --fs-h2: 24px; }
-  .container { padding: 0 var(--space-4); }
-  .nav-toggle { display: grid; place-items: center; }
-  .site-header .container { flex-wrap: wrap; height: auto; min-height: var(--header-height); }
-  .site-nav, .header-actions { display: none; width: 100%; }
-  .site-header.is-open .site-nav { display: flex; flex-direction: column; }
-  .site-header.is-open .header-actions { display: flex; padding-bottom: var(--space-4); }
-  .toast-region { left: var(--space-4); right: var(--space-4); }
-  .toast { min-width: 0; }
+
+
+@media (max-width: 1100px) {
+  .nav-toggle {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .site-header .container {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: var(--header-height);
+    gap: 0;
+  }
+
+  .site-header .brand {
+    flex-shrink: 0;
+  }
+
+  .site-nav,
+  .header-actions {
+    display: none;
+    flex: 0 0 100%;
+    width: 100%;
+  }
+
+  .site-header.is-open .site-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 0;
+    border-top: 1px solid var(--border);
+    margin-top: 12px;
+  }
+
+  .site-header.is-open .site-nav a {
+    border-radius: 8px;
+    padding: 12px 16px;
+  }
+
+  .site-header.is-open .header-actions {
+    display: flex;
+    padding: 16px 0;
+    gap: 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  .header-actions > .link {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+  }
+
+  .header-actions > .link + .btn {
+    flex: 1;
+    justify-content: center;
+    min-height: 44px;
+    background: #d54e2c;
+    border-color: #d54e2c;
+    color: white;
+    text-align: center;
+  }
 }
+
+
+@media (max-width: 767px) {
+  :root {
+    --fs-display: 40px;
+    --fs-h1: 32px;
+    --fs-h2: 24px;
+  }
+
+  .container {
+    padding: 0 var(--space-4);
+  }
+
+  .toast-region {
+    left: var(--space-4);
+    right: var(--space-4);
+  }
+
+  .toast {
+    min-width: 0;
+  }
+}
+
 
 /* Popup Dùng lại lịch trình (UC 11, js/reuse-save.js) */
 .reuse-modal h2 { margin: 0 0 var(--space-2); font-size: var(--fs-h3); }
@@ -178,3 +259,12 @@ textarea.input { height: auto; min-height: 96px; padding: var(--space-3) var(--s
 /* H5-1: nút Xóa trong bảng là nút viền đỏ, đỏ đặc chỉ dùng trong hộp xác nhận */
 .btn-delete-outline { color: var(--danger); border-color: currentColor; }
 .btn-delete-outline:hover { background: var(--danger); color: var(--white); }
+
+/* Dấu * trường bắt buộc (giống popup khoản chi) */
+.req { color: var(--coral); font-style: normal; font-weight: 700; margin-left: 2px; }
+
+/* Ảnh nền thật cho hero (Trang chủ, Lịch trình mẫu, Điểm đến, cột trái trang đăng nhập).
+   Ảnh nằm đè lên SVG minh hoạ; thiếu file thì <img> tự gỡ và SVG cũ hiện lại. */
+.hero-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.hero-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(16, 48, 46, .45) 0%, rgba(16, 48, 46, .55) 55%, rgba(16, 48, 46, .78) 100%); }
+.no-photo > .hero-shade { display: none; }

@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tạo chuyến đi · Travelplan</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/trips.css">
@@ -32,12 +33,12 @@
           <section class="card form-section">
             <h2>Thông tin chuyến</h2>
             <div class="field">
-              <label for="title">Tên chuyến đi</label>
-              <input class="input" id="title" name="title" required data-maxlength="150" placeholder="Ví dụ: Đà Lạt chill cuối tuần">
+              <label for="title">Tên chuyến đi <i class="req" aria-hidden="true">*</i></label>
+              <input class="input" id="title" name="title" required data-maxlength="150">
             </div>
             <div class="field">
               <div class="label-row"><label for="description">Mô tả</label><span class="meta counter" id="desc-count">0/1000</span></div>
-              <textarea class="input" id="description" name="description" data-maxlength="1000" rows="3" placeholder="Đi cùng ai, muốn trải nghiệm gì..."></textarea>
+              <textarea class="input" id="description" name="description" data-maxlength="1000" rows="3"></textarea>
             </div>
           </section>
 
@@ -58,13 +59,13 @@
           </section>
 
           <section class="card form-section">
-            <h2>Điểm đến</h2>
+            <h2>Điểm đến <i class="req" aria-hidden="true">*</i></h2>
             <div class="field place-field">
               <label for="destination" class="visually-hidden">Điểm đến</label>
               <input class="input" id="destination" name="destination" required data-maxlength="150" autocomplete="off"
-                placeholder="Tìm tỉnh, thành phố hoặc vùng (từ 2 ký tự)" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="place-list">
+                role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="place-list">
               <ul class="place-list" id="place-list" role="listbox" hidden></ul>
-              <p class="place-hint" id="place-hint" aria-live="polite">Chọn một gợi ý trong danh sách để chuyến có bản đồ và dự báo thời tiết.</p>
+              <p class="place-hint" id="place-hint" aria-live="polite">Gõ từ 2 ký tự tên tỉnh, thành phố hoặc vùng, rồi chọn một gợi ý để chuyến có bản đồ và dự báo thời tiết.</p>
             </div>
             <div class="place-pin" id="place-pin" hidden>
               <div id="place-map" class="place-map" role="img" aria-label="Bản đồ điểm đến"></div>
@@ -77,7 +78,7 @@
 
           <section class="card form-section">
             <div class="section-head">
-              <h2>Ngày đi – về</h2>
+              <h2>Ngày đi – về <i class="req" aria-hidden="true">*</i></h2>
               <span class="chip" id="date-summary">Chọn ngày đi rồi ngày về</span>
             </div>
             <div class="field date-field">
@@ -93,11 +94,11 @@
           </section>
 
           <section class="card form-section">
-            <h2>Ngân sách dự kiến</h2>
+            <h2>Ngân sách dự kiến <i class="req" aria-hidden="true">*</i></h2>
             <div class="field">
               <label for="budget" class="visually-hidden">Ngân sách dự kiến</label>
               <div class="input-suffix">
-                <input class="input" id="budget" name="budget" inputmode="numeric" required data-type="money" data-label="Ngân sách dự kiến" placeholder="5.000.000">
+                <input class="input" id="budget" name="budget" inputmode="numeric" required data-type="money" data-label="Ngân sách dự kiến">
                 <span>VND</span>
               </div>
             </div>

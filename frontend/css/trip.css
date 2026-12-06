@@ -97,7 +97,13 @@
 
 /* Cột phải */
 .trip-side { display: grid; gap: var(--space-4); position: sticky; top: calc(var(--header-height) + var(--space-4)); }
-.map-card { padding: 0; overflow: hidden; }
+.map-card {
+  padding: 0;
+  overflow: hidden;
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
+}
 .map { height: 300px; background: var(--mist); }
 .map[hidden] { display: none; }
 .map-foot { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); }
@@ -108,8 +114,20 @@
 .nearby ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
 
 @media (max-width: 1199px) {
-  .itinerary { grid-template-columns: 200px minmax(0, 1fr); }
-  .trip-side { grid-column: 1 / -1; position: static; grid-template-columns: 1fr 1fr; }
+  .itinerary {
+    grid-template-columns: 200px minmax(0, 1fr);
+  }
+
+  .day-list {
+    position: static;
+  }
+
+  .trip-side {
+    grid-column: 2;
+    position: static;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+  }
 }
 @media (max-width: 767px) {
   .trip-hero { height: 180px; }
@@ -127,7 +145,10 @@
   .tl-item::before { left: calc(44px + var(--space-2) + 11px); }
   .tl-dot { width: 24px; height: 24px; }
   .tl-card { padding: var(--space-3) var(--space-4); }
-  .trip-side { grid-template-columns: 1fr; }
+  .trip-side {
+  grid-column: 1 / -1;
+  grid-template-columns: 1fr;
+}
 }
 
 /* Hoạt động ngoài trời trùng giờ mưa ≥ 60% (UC 19 B5): chấm cam như thiết kế */
@@ -227,3 +248,8 @@
 .share-cta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin: var(--space-4) 0 0; }
 .share-cta[hidden] { display: none; }
 .share-cta .meta { margin: 0; }
+
+body:has(.modal-backdrop:not([hidden])) {
+  overflow: hidden;
+}
+
