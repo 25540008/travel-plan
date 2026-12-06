@@ -49,6 +49,8 @@ describe('gửi qua nodemailer', () => {
     sendMail.mockClear();
   });
 
+  beforeEach(() => delete process.env.BREVO_API_KEY);
+
   test('thiếu SMTP_HOST thì ném lỗi để nơi gọi ghi log', async () => {
     delete process.env.SMTP_HOST;
     await expect(sendPasswordResetMail({ to: 'a@b.vn', fullName: 'A', link })).rejects.toThrow(/SMTP_HOST/);
@@ -72,5 +74,37 @@ describe('gửi qua nodemailer', () => {
   test('frontendUrl ưu tiên FRONTEND_URL và bỏ dấu / ở cuối', () => {
     process.env.FRONTEND_URL = 'https://travelplan.example.com/';
     expect(frontendUrl()).toBe('https://travelplan.example.com');
+  });
+});
+
+describe('gửi qua API Brevo (Render Free chặn SMTP)', () => {
+  const OLD = { ...process.env };
+  const realFetch = global.fetch;
+  afterEach(() => {
+    process.env = { ...OLD };
+    global.fetch = realFetch;
+    sendMail.mockClear();
+  });
+
+  test('có BREVO_API_KEY thì gọi API Brevo với người gửi, người nhận và nội dung, không dùng SMTP', async () => {
+    process.env.BREVO_API_KEY = 'key-123';
+    process.env.MAIL_FROM = 'travelplan@example.com';
+    global.fetch = jest.fn(async () => ({ ok: true, status: 201, text: async () => '' }));
+    await sendPasswordResetMail({ to: 'an@example.com', fullName: 'An', link });
+    expect(sendMail).not.toHaveBeenCalled();
+    const [url, opts] = global.fetch.mock.calls[0];
+    expect(url).toBe('https://api.brevo.com/v3/smtp/email');
+    expect(opts.headers['api-key']).toBe('key-123');
+    const body = JSON.parse(opts.body);
+    expect(body.sender).toEqual({ name: 'Travelplan', email: 'travelplan@example.com' });
+    expect(body.to).toEqual([{ email: 'an@example.com' }]);
+    expect(body.subject).toBe('[Travelplan] Đặt lại mật khẩu của bạn');
+    expect(body.htmlContent).toContain(link);
+  });
+
+  test('Brevo trả lỗi thì ném lỗi để nơi gọi ghi log', async () => {
+    process.env.BREVO_API_KEY = 'bad';
+    global.fetch = jest.fn(async () => ({ ok: false, status: 401, text: async () => 'Key not found' }));
+    await expect(sendPasswordResetMail({ to: 'a@b.vn', fullName: 'A', link })).rejects.toThrow(/Brevo 401/);
   });
 });

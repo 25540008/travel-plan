@@ -10,8 +10,10 @@
   background: linear-gradient(180deg, var(--pine) 0%, var(--ink) 100%);
   overflow: hidden;
 }
+.auth-visual > :not(.hero-photo):not(.hero-shade) { position: relative; z-index: 1; }
 .auth-visual .brand { color: var(--white); }
-.auth-visual .brand-mark { background: var(--white); color: var(--ink); }
+/* Logo giống header: nền ink, ngôi sao vàng; viền mảnh để nổi trên nền tối */
+.auth-visual .brand-mark { background: var(--ink); color: var(--sun); box-shadow: 0 0 0 1px rgba(255, 255, 255, .35); }
 .auth-visual-body { margin: auto 0; max-width: 480px; }
 .auth-visual h1 { font-size: 48px; line-height: 1.1; margin-bottom: var(--space-4); }
 .auth-visual p { opacity: .9; margin: 0 0 var(--space-6); }
@@ -73,11 +75,14 @@
 
   .auth-visual .brand-mark {
     background: var(--ink);
-    color: var(--white);
+    color: var(--sun);
+    box-shadow: none;
   }
 
   .auth-visual-body,
-  .auth-credit {
+  .auth-credit,
+  .auth-visual .hero-photo,
+  .auth-visual .hero-shade {
     display: none;
   }
 

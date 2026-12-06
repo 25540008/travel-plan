@@ -103,7 +103,7 @@ function renderFooter(el) {
       <div class="container">
         <div class="footer-grid">
           <div>
-            <a class="brand" href="${pageUrl('home')}">travelplan</a>
+            <a class="brand" href="${pageUrl('home')}"><span class="brand-mark" aria-hidden="true">✦</span>travelplan</a>
             <p class="meta" style="color:inherit">Đi nhiều, tính ít, chơi hết mình.</p>
           </div>
           <div>

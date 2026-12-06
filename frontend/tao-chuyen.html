@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tạo chuyến đi · Travelplan</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/trips.css">
@@ -32,7 +33,7 @@
           <section class="card form-section">
             <h2>Thông tin chuyến</h2>
             <div class="field">
-              <label for="title">Tên chuyến đi</label>
+              <label for="title">Tên chuyến đi <i class="req" aria-hidden="true">*</i></label>
               <input class="input" id="title" name="title" required data-maxlength="150">
             </div>
             <div class="field">
@@ -58,7 +59,7 @@
           </section>
 
           <section class="card form-section">
-            <h2>Điểm đến</h2>
+            <h2>Điểm đến <i class="req" aria-hidden="true">*</i></h2>
             <div class="field place-field">
               <label for="destination" class="visually-hidden">Điểm đến</label>
               <input class="input" id="destination" name="destination" required data-maxlength="150" autocomplete="off"
@@ -77,7 +78,7 @@
 
           <section class="card form-section">
             <div class="section-head">
-              <h2>Ngày đi – về</h2>
+              <h2>Ngày đi – về <i class="req" aria-hidden="true">*</i></h2>
               <span class="chip" id="date-summary">Chọn ngày đi rồi ngày về</span>
             </div>
             <div class="field date-field">
@@ -93,7 +94,7 @@
           </section>
 
           <section class="card form-section">
-            <h2>Ngân sách dự kiến</h2>
+            <h2>Ngân sách dự kiến <i class="req" aria-hidden="true">*</i></h2>
             <div class="field">
               <label for="budget" class="visually-hidden">Ngân sách dự kiến</label>
               <div class="input-suffix">

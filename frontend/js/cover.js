@@ -61,15 +61,39 @@ export function coverImageUrl(path) {
   return `${origin}${path.startsWith('/') ? '' : '/'}${path}`;
 }
 
-/** HTML ảnh bìa: ảnh thật nếu có, không thì cảnh minh hoạ. */
+/** HTML ảnh bìa: ảnh người dùng tải lên → màu bìa đã chọn → ảnh mặc định theo nhãn. */
 export function coverHtml(trip, className = 'cover') {
   const url = coverImageUrl(trip.coverImage);
   if (url) return `<img class="${className}" src="${escapeHtml(url)}" alt="">`;
   // Màu bìa người dùng chọn (UC 17). "purple" là giá trị mặc định của DB nên vẫn hiện cảnh minh hoạ.
   const color = coverColorValue(trip.coverColor);
   if (color) return `<div class="${className} cover-color" style="background:${color}" aria-hidden="true"></div>`;
+  // Ảnh mặc định theo nhãn chuyến (Biển, Núi…); chưa có nhãn thì đoán theo điểm đến.
+  // Ảnh chưa tải về (thiếu file) → quay lại cảnh minh hoạ SVG.
   const scene = sceneOf(trip.destination);
-  return `<svg class="${className}" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${SVG[scene]}</svg>`;
+  const fallback = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice">${SVG[scene]}</svg>`)}`;
+  return `<img class="${className}" src="${defaultCoverUrl(trip)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${fallback}'">`;
+}
+
+/** Ảnh bìa mặc định cho từng nhãn (frontend/img/covers, nguồn: img/covers/NGUON-ANH.md). */
+export const TAG_COVERS = {
+  BEACH: 'img/covers/beach.jpg',
+  MOUNTAIN: 'img/covers/mountain.jpg',
+  OLD_TOWN: 'img/covers/old-town.jpg',
+  TREKKING: 'img/covers/trekking.jpg',
+  FOOD: 'img/covers/food.jpg',
+  COFFEE: 'img/covers/coffee.jpg',
+  FRIENDS: 'img/covers/friends.jpg',
+  BUDGET: 'img/covers/budget.jpg',
+};
+// Nhãn về cảnh (biển, núi, phố) được ưu tiên hơn nhãn về hoạt động khi chuyến có nhiều nhãn.
+const TAG_ORDER = ['BEACH', 'MOUNTAIN', 'OLD_TOWN', 'TREKKING', 'FOOD', 'COFFEE', 'FRIENDS', 'BUDGET'];
+const SCENE_TAG = { sea: 'BEACH', mountain: 'MOUNTAIN', town: 'OLD_TOWN', terrace: 'TREKKING' };
+
+export function defaultCoverUrl(trip = {}) {
+  const tags = Array.isArray(trip.tags) ? trip.tags : [];
+  const tag = TAG_ORDER.find((t) => tags.includes(t)) || SCENE_TAG[sceneOf(trip.destination)];
+  return TAG_COVERS[tag];
 }
 
 /** Bảng màu bìa trong popup Ảnh bìa (UC 17). Lưu tên màu, hoặc mã #RRGGBB. */

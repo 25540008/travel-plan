@@ -139,6 +139,11 @@ function monthHtml(first) {
     if (iso === state.end) cls.push('is-end');
     if (state.start && state.end && iso > state.start && iso < state.end) cls.push('in-range');
     const pressed = iso === state.start || iso === state.end;
+    // Ngày đã qua không chọn được (trừ ngày chuyến cũ đang chọn khi sửa).
+    if (iso < today && !pressed) {
+      cells.push(`<button type="button" class="cal-day is-past" disabled aria-disabled="true">${d}</button>`);
+      continue;
+    }
     cells.push(`<button type="button" class="${cls.join(' ')}" data-date="${iso}" aria-pressed="${pressed}">${d}</button>`);
   }
   return `<div class="cal-month"><h3>Tháng ${first.getMonth() + 1}, ${first.getFullYear()}</h3><div class="cal-grid">${cells.join('')}</div></div>`;
@@ -148,6 +153,10 @@ function renderCalendar() {
   const m = state.month;
   const next = new Date(m.getFullYear(), m.getMonth() + 1, 1);
   $('cal-months').innerHTML = monthHtml(m) + monthHtml(next);
+  // Không lùi về tháng đã qua hoàn toàn.
+  const now = todayVN();
+  const prev = $('calendar').querySelector('.cal-prev');
+  if (prev) prev.disabled = m.getFullYear() * 12 + m.getMonth() <= now.getFullYear() * 12 + now.getMonth();
   form.startDate.value = state.start || '';
   form.endDate.value = state.end || '';
   const label = (iso) => `${WEEKDAY_SHORT[toDate(iso).getDay()]} ${formatDayMonth(iso)}`;
@@ -158,6 +167,7 @@ function renderCalendar() {
 }
 
 function pickDate(iso) {
+  if (iso < isoDate(todayVN()) && iso !== state.start && iso !== state.end) return; // chặn ngày đã qua
   // Bấm ngày đi rồi ngày về. Đã đủ hai ngày, hoặc bấm ngày trước ngày đi → chọn lại từ đầu.
   if (!state.start || state.end || iso < state.start) {
     state.start = iso;

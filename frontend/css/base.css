@@ -106,6 +106,7 @@ textarea.input { height: auto; min-height: 96px; padding: var(--space-3) var(--s
 .site-footer .footer-link:hover { color: var(--white); }
 .site-footer .footer-link:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
 .site-footer .brand { color: var(--white); }
+.site-footer .brand-mark { box-shadow: 0 0 0 1px rgba(255, 255, 255, .35); }
 .footer-bottom { border-top: 1px solid rgba(255, 255, 255, .12); margin-top: var(--space-8); padding-top: var(--space-4); font-size: var(--fs-small); }
 
 /* Toast (xanh / vàng / đỏ) */
@@ -258,3 +259,12 @@ textarea.input { height: auto; min-height: 96px; padding: var(--space-3) var(--s
 /* H5-1: nút Xóa trong bảng là nút viền đỏ, đỏ đặc chỉ dùng trong hộp xác nhận */
 .btn-delete-outline { color: var(--danger); border-color: currentColor; }
 .btn-delete-outline:hover { background: var(--danger); color: var(--white); }
+
+/* Dấu * trường bắt buộc (giống popup khoản chi) */
+.req { color: var(--coral); font-style: normal; font-weight: 700; margin-left: 2px; }
+
+/* Ảnh nền thật cho hero (Trang chủ, Lịch trình mẫu, Điểm đến, cột trái trang đăng nhập).
+   Ảnh nằm đè lên SVG minh hoạ; thiếu file thì <img> tự gỡ và SVG cũ hiện lại. */
+.hero-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.hero-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(16, 48, 46, .45) 0%, rgba(16, 48, 46, .55) 55%, rgba(16, 48, 46, .78) 100%); }
+.no-photo > .hero-shade { display: none; }
