@@ -278,7 +278,7 @@ function syncPlaceHint(left = false) {
   hint.classList.toggle('is-warn', warn);
   hint.textContent = warn
     ? 'Chưa chọn từ gợi ý: chuyến vẫn lưu được nhưng sẽ không có bản đồ và dự báo thời tiết.'
-    : 'Chọn một gợi ý trong danh sách để chuyến có bản đồ và dự báo thời tiết.';
+    : 'Gõ từ 2 ký tự tên tỉnh, thành phố hoặc vùng, rồi chọn một gợi ý để chuyến có bản đồ và dự báo thời tiết.';
 }
 
 function choosePlace(r) {
