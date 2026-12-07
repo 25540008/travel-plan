@@ -170,23 +170,78 @@ class GoogleMapView {
 
 /* ---------- Leaflet (dự phòng) ---------- */
 
-/** Thêm ảnh nền bản đồ OSM; tile lỗi liên tục (mạng chặn) thì đổi sang Esri World Street Map. */
-function addBaseLayer(map) {
+/* Nền bản đồ: OpenStreetMap là chính, CARTO (cùng dữ liệu OSM) rồi Esri là dự phòng. */
+const BASE_LAYERS = [
+  {
+    url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+    options: { maxZoom: 19, attribution: '© OpenStreetMap contributors' },
+  },
+  {
+    url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+    options: { maxZoom: 20, subdomains: 'abcd', attribution: '© OpenStreetMap contributors © CARTO' },
+  },
+  {
+    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+    options: { maxZoom: 19, attribution: 'Tiles © Esri' },
+  },
+];
+
+/**
+ * Server OSM chặn thì vẫn trả HTTP 200 kèm ảnh "Access blocked" sọc vàng đen,
+ * nên tileerror không bắt được. Đọc điểm ảnh của tile: nhiều điểm vàng đậm (b thấp)
+ * là ảnh chặn, vì tile OSM thật gần như không có màu này.
+ */
+function looksBlocked(img) {
+  try {
+    const size = 64;
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(img, 0, 0, size, size);
+    const data = ctx.getImageData(0, 0, size, size).data;
+    let yellow = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i] > 200 && data[i + 1] > 200 && data[i + 2] < 90) yellow += 1;
+    }
+    return yellow / (size * size) > 0.02;
+  } catch {
+    return false; // không đọc được điểm ảnh thì coi như tile bình thường
+  }
+}
+
+/** Thêm nền bản đồ; tile lỗi hoặc bị chặn thì tự chuyển sang lớp kế tiếp trong BASE_LAYERS. */
+function addBaseLayer(map, index = 0) {
   const L = window.L;
-  const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' });
-  let errors = 0;
-  let switched = false;
-  osm.on('tileerror', () => {
-    errors += 1;
-    if (switched || errors < 2) return;
-    switched = true;
-    map.removeLayer(osm);
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
-      maxZoom: 19,
-      attribution: 'Tiles © Esri',
-    }).addTo(map);
+  const cfg = BASE_LAYERS[index];
+  const layer = L.tileLayer(cfg.url, {
+    ...cfg.options,
+    crossOrigin: 'anonymous',
+    // OSM yêu cầu có Referer; ép trình duyệt gửi origin của trang dù trang đặt chính sách chặt hơn
+    referrerPolicy: 'strict-origin-when-cross-origin',
   });
-  osm.addTo(map);
+  const hasNext = index < BASE_LAYERS.length - 1;
+  let errors = 0;
+  let checked = 0;
+  let switched = false;
+  const next = () => {
+    if (switched || !hasNext) return;
+    switched = true;
+    map.removeLayer(layer);
+    addBaseLayer(map, index + 1);
+  };
+  layer.on('tileerror', () => {
+    errors += 1;
+    if (errors >= 2) next();
+  });
+  if (index === 0) {
+    layer.on('tileload', (e) => {
+      if (switched || checked >= 3) return;
+      checked += 1;
+      if (looksBlocked(e.tile)) next();
+    });
+  }
+  layer.addTo(map);
   return map;
 }
 
