@@ -26,7 +26,7 @@ jobs:
       # Cài đủ gói production + prisma generate (postinstall) trên Linux để mang thẳng lên Azure
       - run: npm ci --omit=dev
       - name: Đóng gói
-        run: zip -qr ../backend.zip package.json package-lock.json prisma src node_modules docker-entrypoint.sh
+        run: zip -qry ../backend.zip package.json package-lock.json prisma src node_modules docker-entrypoint.sh
       - uses: azure/webapps-deploy@v3
         with:
           app-name: ${{ vars.AZURE_WEBAPP_NAME }}
