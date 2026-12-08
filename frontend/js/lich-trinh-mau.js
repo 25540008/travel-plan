@@ -6,7 +6,7 @@ import { get } from './api.js';
 import { pageUrl } from './config.js';
 import { MSG } from './messages.js';
 import { formatMoney } from './format.js';
-import { coverHtml } from './cover.js';
+import { coverHtml, destinationImage } from './cover.js';
 import { escapeHtml, normalizeText } from './trip-utils.js';
 import { bindReuseSave, loadSaved, markSaved, runPendingAction } from './reuse-save.js';
 import { renderPagination, scrollToList } from './pagination.js';
@@ -203,7 +203,7 @@ async function loadDestinations() {
     $('destGrid').innerHTML = top
       .map(
         (d) => `<a href="${escapeHtml(pageUrl('templates', { destination: d.slug }))}" class="dest-card" data-slug="${escapeHtml(d.slug)}">
-          ${coverHtml({ coverImage: d.imageUrl, destination: d.name }, 'cover')}
+          ${coverHtml({ coverImage: destinationImage(d), destination: d.name }, 'cover')}
           <div class="dest-info"><div class="dest-name">${escapeHtml(d.name)}</div>
           <div class="dest-count">${d.itineraryCount} lịch trình</div></div></a>`,
       )

@@ -8,7 +8,7 @@ import { isLoggedIn } from '../auth.js';
 import { bindReuseSave, loadSaved, markSaved, runPendingAction } from '../reuse-save.js';
 import { MSG } from '../messages.js';
 import { formatMoney, formatMoneyShort, formatDayMonth } from '../format.js';
-import { coverHtml } from '../cover.js';
+import { coverHtml, destinationImage } from '../cover.js';
 import { todayVN, isoDate, daysBetween, normalizeText, escapeHtml } from '../trip-utils.js';
 import { enhanceDateInput } from '../date-input.js';
 
@@ -219,7 +219,7 @@ function renderDestinations(list) {
         .join(' · ');
       return `
       <a class="dest-card${i === 0 ? ' dest-card-main' : ''}" href="${pageUrl('destinationDetail', { slug: d.slug })}">
-        ${coverHtml({ coverImage: d.imageUrl, destination: d.name }, 'cover')}
+        ${coverHtml({ coverImage: destinationImage(d), destination: d.name }, 'cover')}
         ${d.fromPrice ? `<span class="chip ${i === 0 ? 'chip-sun' : 'chip-outline'} dest-price">Từ ${formatMoneyShort(d.fromPrice)}</span>` : ''}
         <div class="dest-card-text">
           <h3>${escapeHtml(d.name)}</h3>
@@ -252,7 +252,7 @@ function renderTrending(list) {
       (d, i) => `
       <li><a class="trend-item" href="${pageUrl('destinationDetail', { slug: d.slug })}">
         <span class="trend-rank">${i + 1}</span>
-        ${coverHtml({ coverImage: d.imageUrl, destination: d.name }, 'trend-thumb')}
+        ${coverHtml({ coverImage: destinationImage(d), destination: d.name }, 'trend-thumb')}
         <span class="trend-text"><strong>${escapeHtml(d.name)}</strong>
           ${d.itineraryCount ? `<span>${d.itineraryCount} chuyến đã lên kèo</span>` : ''}</span>
       </a></li>`,

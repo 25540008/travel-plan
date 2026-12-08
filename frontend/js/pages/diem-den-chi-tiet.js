@@ -29,7 +29,7 @@ import { isLoggedIn, redirectToLogin, takePendingAction } from '../auth.js';
 import { toast } from '../ui.js';
 import { escapeHtml, normalizeText } from '../trip-utils.js';
 import { formatMoney } from '../format.js';
-import { coverHtml } from '../cover.js';
+import { coverHtml, destinationImage } from '../cover.js';
 import { weatherIcon, wmoLabel } from '../weather.js';
 import { createMap } from '../maps.js';
 import { bindReuseSave, loadSaved, markSaved, runPendingAction } from '../reuse-save.js';
@@ -204,7 +204,7 @@ function hideSection(id) {
 
 function renderHero(d) {
   document.title = `${d.name} · Điểm đến · Travelplan`;
-  $('dd-hero-art').innerHTML = coverHtml({ coverImage: d.imageUrl, destination: d.name }, 'dd-hero-img');
+  $('dd-hero-art').innerHTML = coverHtml({ coverImage: destinationImage(d), destination: d.name }, 'dd-hero-img');
   const crumbs = [`<a href="${pageUrl('destinations')}">Điểm đến</a>`];
   if (d.region) crumbs.push(`<a href="${pageUrl('destinations', { region: d.regionCode || d.region })}">${escapeHtml(d.region)}</a>`);
   if (d.province && normalizeText(d.province) !== normalizeText(d.name)) crumbs.push(`<span>${escapeHtml(d.province)}</span>`);
@@ -575,7 +575,7 @@ async function renderNearby(d) {
       const km = n.km != null ? `${Math.round(n.km * 1.35).toLocaleString('vi-VN')} km` : '';
       const time = n.time || (n.km != null ? (n.km * 1.35 > 450 ? flightTime(n.km) : roadTime(n.km)) : '');
       return `<li><a href="${pageUrl('destinationDetail', { slug: n.slug })}">
-        ${coverHtml({ coverImage: n.imageUrl, destination: n.name }, 'dd-nearby-thumb')}
+        ${coverHtml({ coverImage: destinationImage(n), destination: n.name }, 'dd-nearby-thumb')}
         <span><strong>${escapeHtml(n.name)}</strong><span class="meta">${[km, time].filter(Boolean).join(' · ')}</span></span>
       </a></li>`;
     })
