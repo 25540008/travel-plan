@@ -1,5 +1,6 @@
 // Dữ liệu chi tiết điểm đến cho UC 8, UC 9 (SRS 7.1: tối thiểu 6 điểm đến). Nạp bằng npx prisma db seed, chạy lại nhiều lần không bị trùng.
 // Chi phí, thời gian di chuyển và tọa độ địa điểm là số tham khảo gần đúng, nhóm đối chiếu lại trước khi công bố.
+import { provinceDestinationDetails } from './provinceDestinations.js';
 
 const COST_SOURCE = 'Giá tham khảo năm 2026 cho 1 người đi 3N2Đ, ở phòng đôi; thay đổi theo mùa và nơi đặt.';
 const costs = (transport, lodging, food, tickets) => [
@@ -26,7 +27,7 @@ export const destinationDetails = [
     ],
   },
   {
-    name: 'Hội An', slug: 'hoi-an', province: 'Quảng Nam', region: 'CENTRAL', category: 'CULTURE',
+    name: 'Hội An', slug: 'hoi-an', province: 'Đà Nẵng', region: 'CENTRAL', category: 'CULTURE',
     bestMonths: [2, 3, 4, 5, 6, 7, 8], specialMonths: [], specialNote: null,
     avgTempByMonth: [22, 23, 25, 27, 29, 30, 30, 29, 28, 26, 24, 22],
     tags: ['Phố cổ', 'Ẩm thực', 'Đèn lồng'], travelFromHcm: '1 giờ 30 bay đến Đà Nẵng, 45 phút đi xe', suggestedDays: '2–3 ngày',
@@ -39,7 +40,7 @@ export const destinationDetails = [
     ],
   },
   {
-    name: 'Phú Quốc', slug: 'phu-quoc', province: 'Kiên Giang', region: 'SOUTH', category: 'BEACH',
+    name: 'Phú Quốc', slug: 'phu-quoc', province: 'An Giang', region: 'SOUTH', category: 'BEACH',
     bestMonths: [11, 12, 1, 2, 3, 4], specialMonths: [], specialNote: null,
     avgTempByMonth: [26, 27, 28, 29, 28, 28, 27, 27, 27, 27, 27, 26],
     tags: ['Biển', 'Lặn ngắm san hô', 'Hải sản'], travelFromHcm: '1 giờ bay', suggestedDays: '3–4 ngày',
@@ -65,7 +66,7 @@ export const destinationDetails = [
     ],
   },
   {
-    name: 'Vũng Tàu', slug: 'vung-tau', province: 'Bà Rịa - Vũng Tàu', region: 'SOUTH', category: 'BEACH',
+    name: 'Vũng Tàu', slug: 'vung-tau', province: 'TP. Hồ Chí Minh', region: 'SOUTH', category: 'BEACH',
     bestMonths: [11, 12, 1, 2, 3, 4], specialMonths: [], specialNote: null,
     avgTempByMonth: [26, 27, 28, 29, 28, 27, 27, 27, 27, 27, 27, 26],
     tags: ['Biển', 'Hải sản', 'Cuối tuần'], travelFromHcm: '2 giờ đi xe', suggestedDays: '2–3 ngày',
@@ -89,7 +90,7 @@ export const destinationDetails = [
     ],
   },
   {
-    name: 'Hà Giang', slug: 'ha-giang', province: 'Hà Giang', region: 'NORTH', category: 'MOUNTAIN',
+    name: 'Hà Giang', slug: 'ha-giang', province: 'Tuyên Quang', region: 'NORTH', category: 'MOUNTAIN',
     bestMonths: [9, 10, 11], specialMonths: [10, 11], specialNote: 'Mùa hoa tam giác mạch',
     avgTempByMonth: [14, 16, 19, 22, 24, 25, 25, 25, 23, 21, 18, 15],
     tags: ['Phượt', 'Cao nguyên đá', 'Tam giác mạch'], travelFromHcm: '2 giờ bay đến Hà Nội, 6 giờ đi xe', suggestedDays: '3–4 ngày',
@@ -101,7 +102,7 @@ export const destinationDetails = [
     ],
   },
   {
-    name: 'Côn Đảo', slug: 'con-dao', province: 'Bà Rịa - Vũng Tàu', region: 'SOUTH', category: 'BEACH',
+    name: 'Côn Đảo', slug: 'con-dao', province: 'TP. Hồ Chí Minh', region: 'SOUTH', category: 'BEACH',
     bestMonths: [2, 3, 4, 5, 6], specialMonths: [], specialNote: null,
     avgTempByMonth: [26, 27, 28, 29, 28, 28, 27, 27, 27, 27, 27, 26],
     tags: ['Biển hoang sơ', 'Tâm linh', 'Lặn biển'], travelFromHcm: '1 giờ bay', suggestedDays: '3 ngày',
@@ -113,7 +114,7 @@ export const destinationDetails = [
     ],
   },
   {
-    name: 'Quy Nhơn', slug: 'quy-nhon', province: 'Bình Định', region: 'CENTRAL', category: 'BEACH',
+    name: 'Quy Nhơn', slug: 'quy-nhon', province: 'Gia Lai', region: 'CENTRAL', category: 'BEACH',
     bestMonths: [1, 2, 3, 4, 5, 6, 7, 8], specialMonths: [], specialNote: null,
     avgTempByMonth: [24, 25, 26, 28, 29, 30, 30, 30, 28, 27, 26, 24],
     tags: ['Biển', 'Hải sản', 'Cuối tuần'], travelFromHcm: '1 giờ bay', suggestedDays: '3 ngày',
@@ -174,7 +175,7 @@ export const destinationDetails = [
     ],
   },
   {
-    name: 'Huế', slug: 'hue', province: 'Thừa Thiên Huế', region: 'CENTRAL', category: 'CULTURE',
+    name: 'Huế', slug: 'hue', province: 'Huế', region: 'CENTRAL', category: 'CULTURE',
     bestMonths: [1, 2, 3, 4, 5, 6, 7, 8], specialMonths: [], specialNote: null,
     avgTempByMonth: [20, 21, 24, 27, 29, 30, 30, 29, 27, 25, 23, 20],
     tags: ['Cố đô', 'Ẩm thực', 'Tiết kiệm'], travelFromHcm: '1 giờ 25 bay thẳng Phú Bài', suggestedDays: '3 ngày',
@@ -185,6 +186,8 @@ export const destinationDetails = [
       spot('Bún bò Huế & Cơm hến', 'FOOD', 'Ẩm thực cố đô giá mềm.', 16.4754, 107.6033),
     ],
   },
+  // 22 tỉnh thành còn lại để đủ 34 tỉnh thành (provinceDestinations.js)
+  ...provinceDestinationDetails,
 ];
 
 /** Cập nhật điểm đến đã có theo tên (seed.js tạo trước), rồi thay địa điểm nên ghé và chi phí. Tên chưa có thì bỏ qua. */

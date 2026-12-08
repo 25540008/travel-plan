@@ -3,6 +3,7 @@ import 'dotenv/config';
 import bcrypt from 'bcrypt';
 import { PrismaClient } from '@prisma/client';
 import { seedDestinationDetails } from './destinationData.js';
+import { provinceDestinationBases } from './provinceDestinations.js';
 import { seedSampleTrips, SAMPLE_PASSWORD } from './sampleTrips.js';
 
 const prisma = new PrismaClient();
@@ -14,20 +15,22 @@ export const ADMIN_PASSWORD = 'Admin@123';
 
 const destinations = [
   { name: 'Đà Lạt', address: 'Lâm Đồng, Việt Nam', latitude: 11.9404192, longitude: 108.4583132, description: 'Thành phố ngàn hoa với khí hậu mát mẻ quanh năm' },
-  { name: 'Hà Giang', address: 'Hà Giang, Việt Nam', latitude: 22.823351, longitude: 104.983649, description: 'Cao nguyên đá Đồng Văn hùng vĩ' },
-  { name: 'Phú Quốc', address: 'Kiên Giang, Việt Nam', latitude: 10.289879, longitude: 103.98402, description: 'Đảo ngọc biển xanh cát trắng' },
-  { name: 'Hội An', address: 'Quảng Nam, Việt Nam', latitude: 15.8800584, longitude: 108.3380469, description: 'Phố cổ lung linh đèn lồng' },
+  { name: 'Hà Giang', address: 'Tuyên Quang, Việt Nam', latitude: 22.823351, longitude: 104.983649, description: 'Cao nguyên đá Đồng Văn hùng vĩ' },
+  { name: 'Phú Quốc', address: 'An Giang, Việt Nam', latitude: 10.289879, longitude: 103.98402, description: 'Đảo ngọc biển xanh cát trắng' },
+  { name: 'Hội An', address: 'Đà Nẵng, Việt Nam', latitude: 15.8800584, longitude: 108.3380469, description: 'Phố cổ lung linh đèn lồng' },
   { name: 'Sa Pa', address: 'Lào Cai, Việt Nam', latitude: 22.3363608, longitude: 103.8437852, description: 'Thành phố trong sương' },
-  { name: 'Côn Đảo', address: 'Bà Rịa - Vũng Tàu, Việt Nam', latitude: 8.6832323, longitude: 106.6062755, description: 'Vẻ đẹp hoang sơ và tâm linh' },
-  { name: 'Quy Nhơn', address: 'Bình Định, Việt Nam', latitude: 13.7829673, longitude: 109.2196634, description: 'Eo Gió, Kỳ Co tuyệt đẹp' },
+  { name: 'Côn Đảo', address: 'TP. Hồ Chí Minh, Việt Nam', latitude: 8.6832323, longitude: 106.6062755, description: 'Vẻ đẹp hoang sơ và tâm linh' },
+  { name: 'Quy Nhơn', address: 'Gia Lai, Việt Nam', latitude: 13.7829673, longitude: 109.2196634, description: 'Eo Gió, Kỳ Co tuyệt đẹp' },
   { name: 'Ninh Bình', address: 'Ninh Bình, Việt Nam', latitude: 20.2506149, longitude: 105.9744536, description: 'Di sản Tràng An - Bái Đính' },
   { name: 'Mộc Châu', address: 'Sơn La, Việt Nam', latitude: 20.8443487, longitude: 104.6391408, description: 'Đồi chè xanh mướt và mùa hoa mận' },
-  { name: 'Vũng Tàu', address: 'Bà Rịa - Vũng Tàu, Việt Nam', latitude: 10.3459613, longitude: 107.0842819, description: 'Biển gần Sài Gòn, hải sản tươi' },
+  { name: 'Vũng Tàu', address: 'TP. Hồ Chí Minh, Việt Nam', latitude: 10.3459613, longitude: 107.0842819, description: 'Biển gần Sài Gòn, hải sản tươi' },
   { name: 'Hạ Long', address: 'Quảng Ninh, Việt Nam', latitude: 20.9500739, longitude: 107.0733681, description: 'Vịnh di sản với hàng nghìn đảo đá vôi' },
   // TP-42: thêm 3 điểm đến
   { name: 'Đà Nẵng', address: 'Đà Nẵng, Việt Nam', latitude: 16.0544068, longitude: 108.2021667, description: 'Thành phố biển năng động với bãi biển Mỹ Khê và bán đảo Sơn Trà' },
   { name: 'Nha Trang', address: 'Khánh Hòa, Việt Nam', latitude: 12.2387911, longitude: 109.1967488, description: 'Vịnh biển xanh nắng ấm quanh năm' },
-  { name: 'Huế', address: 'Thừa Thiên Huế, Việt Nam', latitude: 16.463713, longitude: 107.590866, description: 'Cố đô di sản trầm mặc bên dòng sông Hương' },
+  { name: 'Huế', address: 'Huế, Việt Nam', latitude: 16.463713, longitude: 107.590866, description: 'Cố đô di sản trầm mặc bên dòng sông Hương' },
+  // 22 tỉnh thành còn lại để đủ 34 tỉnh thành sau sắp xếp 2025
+  ...provinceDestinationBases,
 ];
 
 const day = (d) => new Date(`2026-10-${d}T00:00:00Z`);

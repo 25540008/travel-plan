@@ -4,10 +4,10 @@ import { API_BASE } from './config.js';
 import { normalizeText, escapeHtml } from './trip-utils.js';
 
 const SCENES = {
-  mountain: ['da lat', 'ha giang', 'moc chau', 'tam dao', 'bao loc', 'kon tum', 'pleiku', 'buon ma thuot'],
-  terrace: ['sa pa', 'sapa', 'mu cang chai', 'y ty', 'hoang su phi', 'ninh binh', 'cao bang'],
-  sea: ['phu quoc', 'vung tau', 'quy nhon', 'con dao', 'ha long', 'nha trang', 'mui ne', 'phan thiet', 'cat ba', 'da nang', 'phu yen', 'ly son'],
-  town: ['hoi an', 'hue', 'ha noi', 'sai gon', 'ho chi minh', 'can tho'],
+  mountain: ['da lat', 'ha giang', 'moc chau', 'tam dao', 'bao loc', 'kon tum', 'pleiku', 'buon ma thuot', 'lang son', 'thai nguyen', 'dak lak', 'dong nai', 'tay ninh', 'quang tri'],
+  terrace: ['sa pa', 'sapa', 'mu cang chai', 'y ty', 'hoang su phi', 'ninh binh', 'cao bang', 'lai chau', 'dien bien'],
+  sea: ['phu quoc', 'vung tau', 'quy nhon', 'con dao', 'ha long', 'nha trang', 'mui ne', 'phan thiet', 'cat ba', 'da nang', 'phu yen', 'ly son', 'hai phong', 'thanh hoa', 'nghe an', 'ha tinh', 'quang ngai', 'ca mau'],
+  town: ['hoi an', 'hue', 'ha noi', 'sai gon', 'ho chi minh', 'can tho', 'bac ninh', 'hung yen', 'phu tho', 'vinh long', 'dong thap'],
 };
 
 export function sceneOf(destination = '') {
@@ -57,6 +57,7 @@ const SVG = {
 export function coverImageUrl(path) {
   if (!path) return null;
   if (/^(https?:|data:|blob:)/.test(path)) return path;
+  if (path.startsWith('img/')) return path; // ảnh có sẵn trong frontend (vd. img/destinations/SLUG.jpg)
   const origin = API_BASE.replace(/\/api\/?$/, '');
   return `${origin}${path.startsWith('/') ? '' : '/'}${path}`;
 }
@@ -64,7 +65,12 @@ export function coverImageUrl(path) {
 /** HTML ảnh bìa: ảnh người dùng tải lên → màu bìa đã chọn → ảnh mặc định theo nhãn. */
 export function coverHtml(trip, className = 'cover') {
   const url = coverImageUrl(trip.coverImage);
-  if (url) return `<img class="${className}" src="${escapeHtml(url)}" alt="">`;
+  if (url) {
+    // Ảnh lỗi (link hỏng, file chưa có) → ảnh mặc định theo nhãn/điểm đến.
+    const backup = defaultCoverUrl(trip);
+    const onError = backup ? ` onerror="this.onerror=null;this.src='${backup}'"` : '';
+    return `<img class="${className}" src="${escapeHtml(url)}" alt="" loading="lazy"${onError}>`;
+  }
   // Màu bìa người dùng chọn (UC 17). "purple" là giá trị mặc định của DB nên vẫn hiện cảnh minh hoạ.
   const color = coverColorValue(trip.coverColor);
   if (color) return `<div class="${className} cover-color" style="background:${color}" aria-hidden="true"></div>`;
@@ -73,6 +79,16 @@ export function coverHtml(trip, className = 'cover') {
   const scene = sceneOf(trip.destination);
   const fallback = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice">${SVG[scene]}</svg>`)}`;
   return `<img class="${className}" src="${defaultCoverUrl(trip)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${fallback}'">`;
+}
+
+/**
+ * Ảnh của một điểm đến (Screen 1, 2, 3, 4): ảnh quản trị viên nhập (imageUrl) → ảnh riêng theo slug
+ * trong frontend/img/destinations/SLUG.jpg (đủ 34 tỉnh thành, nguồn: img/destinations/NGUON-ANH.md).
+ */
+export function destinationImage(d = {}) {
+  const url = d.imageUrl || d.image_url || d.coverUrl || null;
+  if (url) return url;
+  return d.slug && /^[a-z0-9-]+$/.test(d.slug) ? `img/destinations/${d.slug}.jpg` : null;
 }
 
 /** Ảnh bìa mặc định cho từng nhãn (frontend/img/covers, nguồn: img/covers/NGUON-ANH.md). */
