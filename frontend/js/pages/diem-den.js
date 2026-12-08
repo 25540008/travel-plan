@@ -4,7 +4,7 @@
 // Screen 1 (ô tìm "Điểm đến") và breadcrumb Screen 4 mở đúng bộ lọc.
 import { get } from '../api.js';
 import { pageUrl } from '../config.js';
-import { coverHtml } from '../cover.js';
+import { coverHtml, destinationImage } from '../cover.js';
 import { escapeHtml } from '../trip-utils.js';
 import { formatMoneyShort } from '../format.js';
 import { renderPagination, scrollToList } from '../pagination.js';
@@ -74,7 +74,7 @@ function cardHtml(d) {
   const tags = (d.tags || []).slice(0, 2);
   return `<a class="dl-card" href="${escapeHtml(pageUrl('destinationDetail', { slug: d.slug }))}">
     <div class="dl-card-art">
-      ${coverHtml({ coverImage: d.imageUrl, destination: d.name }, 'cover')}
+      ${coverHtml({ coverImage: destinationImage(d), destination: d.name }, 'cover')}
       ${d.regionLabel ? `<span class="dl-badge dl-badge-region">${escapeHtml(d.regionLabel)}</span>` : ''}
       ${d.inSeason ? `<span class="dl-badge dl-badge-season">${escapeHtml(d.seasonLabel || 'Đang vào mùa')}</span>` : ''}
     </div>
@@ -99,7 +99,7 @@ function renderSeason(seasonal) {
   $('season-list').innerHTML = items
     .map(
       (d) => `<a class="dl-season-card" href="${escapeHtml(pageUrl('destinationDetail', { slug: d.slug }))}">
-        ${coverHtml({ coverImage: d.imageUrl, destination: d.name }, 'cover')}
+        ${coverHtml({ coverImage: destinationImage(d), destination: d.name }, 'cover')}
         <div>
           <span class="dl-pill">${escapeHtml(d.inSeason ? 'Đang vào mùa' : 'Sắp vào mùa')}</span>
           <h3>${escapeHtml(d.name)}</h3>
